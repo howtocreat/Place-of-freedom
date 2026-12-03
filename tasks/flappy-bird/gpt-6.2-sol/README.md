@@ -1,4 +1,4 @@
-# DUSKWING · 暮色飞行
+# DUSKWING
 
 **Version 1.0.0**
 

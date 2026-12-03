@@ -1,15 +1,11 @@
-# flappy-bird
+# Flappy Bird-style game
 
-## 题面
+## Brief
 
-> 原始 prompt 未保存，有原文时请补上。目前只有一份作品，可把同一题面再发给其他模型形成对比。
+The original prompt was unavailable when this comparison was recorded. A future comparison can use the recovered prompt for each model.
 
-## 作品
+## Submissions
 
-| 模型 | 工具 | 日期 | 入口 | 自测结果 | 备注 |
-| --- | --- | --- | --- | --- | --- |
-| [gpt-6.2-sol](gpt-6.2-sol/) | Codex（待确认） | 2026-12-02 | [index.html](gpt-6.2-sol/index.html) | 手动冒烟测试 | 《DUSKWING · 暮色飞行》，单文件，像素风 + 合成音效 |
+- **[DUSKWING · GPT](gpt-6.2-sol/)**. A single-file pixel-art game with synthesized sound, submitted on December 2, 2026. Tool recorded as Codex, pending confirmation. Passed a manual smoke test. [Game entry point](gpt-6.2-sol/index.html)
 
-## 对比笔记
-
-（待补）
+Comparison notes are pending a second submission.

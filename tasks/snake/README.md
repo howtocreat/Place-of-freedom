@@ -1,26 +1,22 @@
-# snake
+# Snake
 
-## 题面
+## Brief
 
-> 原始 prompt 未保存，以下是根据两份作品共同实现的规则反推的要点。有原文时请替换。
+The original prompt was unavailable when this comparison was recorded. The points below summarize the rules shared by both submissions.
 
-- 原生 HTML / CSS / JavaScript，无依赖，双击 `index.html` 可离线运行（`file://`）。
-- 20×20 棋盘，行列从 1 开始；蛇头 (10,10)，向左两格身体，初始向右；首个食物 (10,13)。
-- 经典模式初始间隔 180 ms；挑战模式 130 ms，第 6、15 行第 8–13 列为障碍。
-- 吃食 +10 分并增长；每吃 3 个间隔 −15 ms，下限 70 ms。
-- 越界 / 撞障碍 / 撞身体失败，可进入本步腾出的尾格；占满可用格获胜。
-- 每个节拍只接受第一次有效转向；切页自动暂停；暂停、重开、切换模式。
-- 两种模式分别保存最高分，存储不可用时降级为页面内保存。
-- 键盘（方向键 / WASD）+ 触屏方向按钮，手机窄屏首屏完整显示。
-- 提供 `tests.html` 规则测试页，与游戏共用规则代码。
+- Build an offline game in HTML, CSS, and JavaScript. It should run by opening `index.html`.
+- Use a 20 × 20 board with one-based coordinates. Start at row 10, column 10 with two body segments to the left, moving right. Place the first food at row 10, column 13.
+- Start Classic mode at 180 ms per move and Challenge mode at 130 ms. Challenge has obstacles at columns 8–13 on rows 6 and 15.
+- Food adds 10 points and one segment. Reduce the interval by 15 ms for every three pieces of food, down to 70 ms.
+- End the round when the snake hits a wall, an obstacle, or its body. The snake can enter the space its tail vacates on the same move. Fill all playable spaces to win.
+- Accept the first valid turn per tick. Pause when the tab is hidden, and provide pause, restart, and mode controls.
+- Keep separate high scores for each mode, with an in-page fallback when storage is unavailable.
+- Support arrow keys, WASD, and on-screen controls. Fit the board and controls on a narrow phone screen.
+- Include a `tests.html` page that uses the same rules code as the game.
 
-## 作品
+## Submissions
 
-| 模型 | 工具 | 日期 | 入口 | 自测结果 | 备注 |
-| --- | --- | --- | --- | --- | --- |
-| [gemini-4-carbon](gemini-4-carbon/) | Antigravity（待确认） | 2026-11-27 | [index.html](gemini-4-carbon/index.html) · [tests.html](gemini-4-carbon/tests.html) | 16 项通过 | 分 `css/` `js/` 目录；带 Web Audio 音效。 |
-| [gpt-6.2-sol](gpt-6.2-sol/) | Codex（待确认） | 2026-11-27 | [index.html](gpt-6.2-sol/index.html) · [tests.html](gpt-6.2-sol/tests.html) | 15/15 通过 | 平铺结构；代码量约为前者一半 |
+- **[Gemini 4 Carbon](gemini-4-carbon/)**. Submitted November 27, 2026. Tool recorded as Antigravity, pending confirmation. Includes separate CSS and JS directories and Web Audio sound. Passed 16 rule checks. [Play](gemini-4-carbon/index.html) · [Tests](gemini-4-carbon/tests.html)
+- **[GPT 6.2 Sol](gpt-6.2-sol/)**. Submitted November 27, 2026. Tool recorded as Codex, pending confirmation. Uses a flat project structure and roughly half the amount of code. Passed 15/15 rule checks. [Play](gpt-6.2-sol/index.html) · [Tests](gpt-6.2-sol/tests.html)
 
-## 对比笔记
-
-（待补：完成度、规则准确度、手感、视觉、代码结构、测试覆盖、bug……）
+Further comparison notes are pending.
