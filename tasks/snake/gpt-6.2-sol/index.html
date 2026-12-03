@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1019">
+  <meta name="description" content="《霓虹贪吃蛇》是一款可以离线游玩的网页小游戏。">
+  <title>霓虹贪吃蛇</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="rules.js" defer></script>
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <main class="cabinet">
+    <header class="masthead">
+      <span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <h1>霓虹<span>贪吃蛇</span></h1>
+    </header>
+
+    <div class="game-layout">
+      <section class="playfield" aria-label="游戏区域">
+        <div class="board-frame">
+          <div class="board-size" aria-hidden="true">20×20</div>
+          <div class="coordinates coordinates-top" aria-hidden="true"></div>
+          <div class="coordinates coordinates-left" aria-hidden="true"></div>
+          <div id="board" class="board" role="img" aria-label="20 × 20 棋盘"></div>
+        </div>
+        <ul class="legend" aria-label="棋盘图例">
+          <li><span class="legend-snake" aria-hidden="true"></span>蛇身</li>
+          <li><span class="legend-food" aria-hidden="true"></span>食物</li>
+          <li id="obstacle-legend" hidden><span class="legend-obstacle" aria-hidden="true"></span>障碍</li>
+        </ul>
+      </section>
+
+      <section class="hud" aria-label="模式和分数">
+        <div class="modes" role="group" aria-label="游戏模式">
+          <button type="button" data-mode="classic" aria-pressed="true">经典模式</button>
+          <button type="button" data-mode="challenge" aria-pressed="false">挑战模式</button>
+        </div>
+        <dl class="scoreboard">
+          <div><dt>分数</dt><dd id="score">0</dd></div>
+          <div><dt>最高分</dt><dd id="best-score">0</dd></div>
+          <div><dt>游戏状态</dt><dd id="status" data-phase="ready" role="status">待开始</dd></div>
+        </dl>
+      </section>
+
+      <div class="actions" role="group" aria-label="游戏操作">
+        <button type="button" id="start" class="primary">开始</button>
+        <button type="button" id="pause" disabled>暂停</button>
+        <button type="button" id="resume" class="primary" disabled>继续</button>
+        <button type="button" id="restart">重开</button>
+      </div>
+
+      <section class="steering" aria-label="方向控制">
+        <p class="keyboard-hint">键盘 <kbd>方向键</kbd> / <kbd>WASD</kbd></p>
+        <div class="direction-pad" role="group" aria-label="触屏方向键">
+          <button type="button" data-turn="up" aria-label="向上"><span aria-hidden="true"></span></button>
+          <button type="button" data-turn="left" aria-label="向左"><span aria-hidden="true"></span></button>
+          <button type="button" data-turn="down" aria-label="向下"><span aria-hidden="true"></span></button>
+          <button type="button" data-turn="right" aria-label="向右"><span aria-hidden="true"></span></button>
+        </div>
+      </section>
+
+      <p id="message" class="round-message">开始后蛇会向右移动。</p>
+    </div>
+  </main>
+</body>
+</html>

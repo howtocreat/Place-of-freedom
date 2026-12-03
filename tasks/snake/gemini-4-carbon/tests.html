@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>霓虹贪吃蛇 · 规则自动化测试 (tests.html)</title>
+  <style>
+    :root {
+      --bg: #060916;
+      --panel: #0e1630;
+      --card: #131f42;
+      --cyan: #00f5d4;
+      --emerald: #00ff87;
+      --crimson: #ff3864;
+      --text: #eef6ff;
+      --muted: #93a8cc;
+      --border: rgba(116, 162, 232, 0.24);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      color: var(--cyan);
+    }
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .btn-rerun {
+      appearance: none;
+      border: 1px solid var(--cyan);
+      background: rgba(0, 245, 212, 0.14);
+      color: var(--cyan);
+      padding: 8px 16px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-rerun:hover {
+      background: rgba(0, 245, 212, 0.24);
+    }
+    .summary-banner {
+      padding: 14px 18px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid var(--border);
+      background: var(--panel);
+    }
+    .summary-banner[data-pass="true"] {
+      border-color: rgba(0, 255, 135, 0.65);
+      color: var(--emerald);
+      background: rgba(0, 255, 135, 0.08);
+    }
+    .summary-banner[data-pass="false"] {
+      border-color: rgba(255, 56, 100, 0.75);
+      color: var(--crimson);
+      background: rgba(255, 56, 100, 0.1);
+    }
+    .suite-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .suite-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+    }
+    .suite-title {
+      margin: 0 0 10px;
+      font-size: 15.5px;
+      color: var(--cyan);
+    }
+    .case-row {
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--card);
+      margin-bottom: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 13.5px;
+    }
+    .case-row:last-child {
+      margin-bottom: 0;
+    }
+    .case-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .badge.pass {
+      background: rgba(0, 255, 135, 0.16);
+      color: var(--emerald);
+    }
+    .badge.fail {
+      background: rgba(255, 56, 100, 0.2);
+      color: var(--crimson);
+    }
+    .error-detail {
+      color: #ff8da6;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>《霓虹贪吃蛇》自动化规则测试套件</h1>
+        <p class="subtitle">直接复用 <code>./js/game-core.js</code> 核心引擎 · 覆盖初始化、快速转向、蛇尾碰撞、食物生成、加速曲线、满盘胜利与存储容错</p>
+      </div>
+      <button type="button" class="btn-rerun" id="btn-rerun">重新运行测试</button>
+    </header>
+
+    <div class="summary-banner" id="summary-banner">正在执行测试...</div>
+    <div class="suite-list" id="suite-list"></div>
+  </div>
+
+  <script src="./js/game-core.js"></script>
+  <script src="./js/tests.js"></script>
+</body>
+</html>
