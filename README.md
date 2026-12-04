@@ -1,10 +1,10 @@
 # Place of Freedom
 
-A collection of offline browser games created by different AI models. The collection includes two independent takes on the same Snake brief and a separate pixel-art flying game.
+A collection of offline browser games created by different AI models. The collection includes two independent takes on Snake and two pipe-dodging games.
 
 ## Download and play
 
-Download a ZIP from the [v1.0.0 release](https://github.com/howtocreat/Place-of-freedom/releases/tag/v1.0.0), extract the entire archive, and open `index.html` in your browser. All three games work offline. The game interfaces are in Simplified Chinese.
+Download a ZIP from the [v1.0.0 release](https://github.com/howtocreat/Place-of-freedom/releases/tag/v1.0.0), extract the entire archive, and open `index.html` in your browser. All three games in the release work offline. The game interfaces are in Simplified Chinese.
 
 - **Neon Snake · GPT** has Classic and Challenge modes. Use the arrow keys, WASD, or the on-screen controls. [Download](https://github.com/howtocreat/Place-of-freedom/releases/download/v1.0.0/neon-snake-gpt-6.2-sol-v1.0.0.zip) · [Source and tests](tasks/snake/gpt-6.2-sol/)
 - **Neon Snake · Gemini** is a separate two-mode implementation with synthesized sound. [Download](https://github.com/howtocreat/Place-of-freedom/releases/download/v1.0.0/neon-snake-gemini-4-carbon-v1.0.0.zip) · [Source and tests](tasks/snake/gemini-4-carbon/)
@@ -13,7 +13,7 @@ Download a ZIP from the [v1.0.0 release](https://github.com/howtocreat/Place-of-
 ## Compare the implementations
 
 - [Snake](tasks/snake/README.md) records the shared rules, both submissions, and their tests.
-- [Flappy Bird-style game](tasks/flappy-bird/README.md) records the first submission, DUSKWING.
+- [Flappy Bird-style games](tasks/flappy-bird/README.md) lists DUSKWING and the Gemini submission, 云端飞鸟, with their game entry points.
 - [Free creations](free/README.md) is reserved for work created without a shared brief.
 
 ## Contributing a submission
@@ -28,6 +28,8 @@ Use `tasks/<task>/<model>/` for a shared brief and `free/<model>/<project>/` for
 See [contributor instructions](AGENTS.md).
 
 ## Changelog
+
+- **2026-12-04.** Added the Gemini submission to the Flappy Bird-style comparison. Verified all 12 rules checks, mode selection, takeoff, pause, resume, collision, and restart from local files in Microsoft Edge on Windows.
 
 - **2026-12-03 · v1.0.0.** Published three offline ZIPs. The extracted games ran in Microsoft Edge on Windows. The Snake suites passed 15/15 and 16/16 checks. DUSKWING passed takeoff, pause, resume, collision, and restart checks.
 - **2026-12-02.** Organized shared briefs under `tasks/` and free creations under `free/`, and added naming and contribution guidance.

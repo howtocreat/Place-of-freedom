@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>云端飞鸟 · 规则与物理引擎自测</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px 40px;
+      font-family: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+      background: #102438;
+      color: #edf4fb;
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 24px;
+    }
+    .back-link {
+      color: #8ce64c;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .back-link:hover { text-decoration: underline; }
+    .summary {
+      padding: 14px 18px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 16px;
+      margin-bottom: 16px;
+      border: 2px solid transparent;
+    }
+    .summary.pass {
+      background: rgba(71, 188, 52, 0.18);
+      border-color: #6fe04b;
+      color: #c8ffb4;
+    }
+    .summary.fail {
+      background: rgba(233, 72, 59, 0.2);
+      border-color: #ff7a70;
+      color: #ffd3cf;
+    }
+    .list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .item {
+      padding: 11px 14px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14px;
+    }
+    .badge {
+      flex: 0 0 auto;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+    }
+    .badge.pass { background: #3ea82c; color: #ffffff; }
+    .badge.fail { background: #d94136; color: #ffffff; }
+    .detail {
+      margin-top: 4px;
+      font-size: 12px;
+      color: #ffb8b2;
+      font-family: Consolas, monospace;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>云端飞鸟 · 物理与规则单元测试</h1>
+      <a class="back-link" href="index.html">← 返回游戏 (index.html)</a>
+    </header>
+    <div id="summary" class="summary">正在运行测试...</div>
+    <ul id="results" class="list"></ul>
+  </div>
+
+  <script src="js/engine.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var E = window.FlappyNeon.Engine;
+      var cases = [];
+
+      function test(name, fn) {
+        cases.push({ name: name, fn: fn });
+      }
+
+      function assert(cond, msg) {
+        if (!cond) throw new Error(msg || 'Assertion failed');
+      }
+
+      function assertEqual(actual, expected, msg) {
+        if (actual !== expected) {
+          throw new Error((msg ? msg + ': ' : '') + 'expected ' + JSON.stringify(expected) + ', got ' + JSON.stringify(actual));
+        }
+      }
+
+      function makeSeededRng(seed) {
+        var s = seed >>> 0;
+        return function () {
+          s = (1664525 * s + 1013904223) >>> 0;
+          return s / 4294967296;
+        };
+      }
+
+      test('初始状态为菜单页，小鸟位于起点，得分与管道为空', function () {
+        var eng = E.createEngine();
+        assertEqual(eng.state.phase, E.STATES.MENU);
+        assertEqual(eng.state.score, 0);
+        assertEqual(eng.state.pipes.length, 0);
+        assertEqual(eng.state.bird.x, E.WORLD.BIRD_X);
+        assertEqual(eng.state.bird.y, E.WORLD.BIRD_START_Y);
+      });
+
+      test('准备态首次振翅立刻进入 PLAYING 并生成首根管道', function () {
+        var eng = E.createEngine({ rng: makeSeededRng(42) });
+        eng.enterReady();
+        assertEqual(eng.state.phase, E.STATES.READY);
+        var evs = eng.flap();
+        assertEqual(eng.state.phase, E.STATES.PLAYING);
+        assertEqual(eng.state.pipes.length, 1);
+        assert(eng.state.pipes[0].x > E.WORLD.WIDTH, '首根管道应在右侧屏外生成');
+        assert(evs.some(function (e) { return e.type === 'start'; }), '应发出 start 事件');
+        assert(evs.some(function (e) { return e.type === 'flap'; }), '应发出 flap 事件');
+      });
+
+      test('重力加速、振翅初速度与最大下落速度限制准确', function () {
+        var eng = E.createEngine({ mode: 'classic' });
+        var cfg = eng.getModeConfig();
+        eng.enterReady();
+        eng.flap();
+        assertEqual(eng.state.bird.vy, cfg.flapVelocity);
+
+        eng.step(0.1);
+        assert(Math.abs(eng.state.bird.vy - (cfg.flapVelocity + cfg.gravity * 0.1)) < 0.01, '重力增量应准确');
+
+        // 自由落体足够久但停在地面上方检查终端速度
+        eng.state.bird.y = 40;
+        eng.state.pipes = [];
+        for (var i = 0; i < 60; i++) {
+          eng.step(0.01);
+          if (eng.state.phase !== E.STATES.PLAYING) break;
+        }
+        assert(eng.state.bird.vy <= cfg.maxFallSpeed, '下落速度不应超过终端速度');
+      });
+
+      test('顶边界轻触限位不致死，但无法从顶部管道上方偷渡', function () {
+        var eng = E.createEngine();
+        eng.enterReady();
+        eng.flap();
+        eng.state.pipes = [];
+        eng.state.bird.y = 5;
+        eng.state.bird.vy = -400;
+        eng.step(0.016);
+        assertEqual(eng.state.phase, E.STATES.PLAYING, '碰顶不应直接死亡');
+        assertEqual(eng.state.bird.y, eng.state.bird.radius, '应贴顶限位');
+        assert(eng.state.bird.vy >= 0, '顶碰后向上速度归零');
+
+        // 构造位于小鸟正上方 y=radius 的管道，验证顶部管身碰撞延伸至负坐标
+        var pipe = {
+          id: 99,
+          x: eng.state.bird.x - 10,
+          width: E.WORLD.PIPE_WIDTH,
+          gapY: 320,
+          gapHeight: 136,
+          passed: false,
+          scoreGlow: 0,
+          moves: false
+        };
+        assert(E.checkPipeCollision(eng.state.bird, pipe), '位于顶边界处仍应与上管身碰撞');
+      });
+
+      test('精准穿过管道中心时得分 +1 且不重复计分', function () {
+        var eng = E.createEngine();
+        eng.enterReady();
+        eng.flap();
+        eng.state.bird.y = 260;
+        eng.state.bird.vy = 0;
+        eng.state.pipes = [{
+          id: 1,
+          x: eng.state.bird.x - E.WORLD.PIPE_WIDTH / 2 + 2,
+          width: E.WORLD.PIPE_WIDTH,
+          gapY: 260,
+          gapHeight: 150,
+          passed: false,
+          scoreGlow: 0,
+          moves: false
+        }];
+
+        var scored = false;
+        for (var i = 0; i < 6; i++) {
+          eng.state.bird.y = 260;
+          eng.state.bird.vy = 0;
+          var evs = eng.step(0.02);
+          if (evs.some(function (e) { return e.type === 'score'; })) scored = true;
+        }
+        assert(scored, '越过管道中心应触发 score 事件');
+        assertEqual(eng.state.score, 1, '同一根管道只能计分 1 次');
+        assertEqual(eng.state.pipes[0].passed, true);
+      });
+
+      test('撞击管道进入坠落态 (DYING) 后落地结算 GAME_OVER，且不产生幽灵加分', function () {
+        var eng = E.createEngine();
+        eng.enterReady();
+        eng.flap();
+        // 让小鸟正好位于管道中心 X，但 Y 撞进下管道盖帽
+        eng.state.pipes = [{
+          id: 1,
+          x: eng.state.bird.x - E.WORLD.PIPE_WIDTH / 2 + 1,
+          width: E.WORLD.PIPE_WIDTH,
+          gapY: 200,
+          gapHeight: 136,
+          passed: false,
+          scoreGlow: 0,
+          moves: false
+        }];
+        eng.state.bird.y = 276; // 位于 gapBottom = 268 下方
+        eng.state.bird.vy = 0;
+
+        var hitEvents = eng.step(0.016);
+        assertEqual(eng.state.phase, E.STATES.DYING, '空中撞管应进入坠落态');
+        assertEqual(eng.state.score, 0, '撞管当帧不应给幽灵加分');
+        assert(hitEvents.some(function (e) { return e.type === 'hit' && !e.hitGround; }), '应发出空中撞击事件');
+        assert(hitEvents.some(function (e) { return e.type === 'tumble'; }), '应发出坠落事件');
+
+        // 持续步进直至落地
+        var overEvent = null;
+        for (var i = 0; i < 200; i++) {
+          var evs = eng.step(0.016);
+          var found = evs.find(function (e) { return e.type === 'gameover'; });
+          if (found) {
+            overEvent = found;
+            break;
+          }
+        }
+        assert(overEvent !== null, '落地后应触发 gameover 事件');
+        assertEqual(eng.state.phase, E.STATES.GAME_OVER);
+        assertEqual(eng.state.bird.y, E.WORLD.PLAY_HEIGHT - eng.state.bird.radius);
+      });
+
+      test('直接坠落地面立即进入 GAME_OVER 并更新历史最佳', function () {
+        var eng = E.createEngine({ mode: 'classic', bestScores: { classic: 3 } });
+        eng.enterReady();
+        eng.flap();
+        eng.state.pipes = [];
+        eng.state.score = 7;
+        eng.state.bird.y = E.WORLD.PLAY_HEIGHT - eng.state.bird.radius - 1;
+        eng.state.bird.vy = 300;
+
+        var evs = eng.step(0.02);
+        assertEqual(eng.state.phase, E.STATES.GAME_OVER);
+        assertEqual(eng.state.bestScores.classic, 7);
+        assertEqual(eng.state.isNewBest, true);
+        assert(evs.some(function (e) { return e.type === 'hit' && e.hitGround; }));
+        assert(evs.some(function (e) { return e.type === 'gameover' && e.isNewBest; }));
+      });
+
+      test('暂停冻结全部运动状态，恢复后平滑继续', function () {
+        var eng = E.createEngine();
+        eng.enterReady();
+        eng.flap();
+        eng.step(0.05);
+        assert(eng.pause(), '飞行中应允许暂停');
+        assertEqual(eng.state.phase, E.STATES.PAUSED);
+
+        var snapY = eng.state.bird.y;
+        var snapVy = eng.state.bird.vy;
+        var snapPipeX = eng.state.pipes[0].x;
+        eng.step(0.5);
+        assertEqual(eng.state.bird.y, snapY, '暂停期间小鸟位置不可变');
+        assertEqual(eng.state.bird.vy, snapVy, '暂停期间速度不可变');
+        assertEqual(eng.state.pipes[0].x, snapPipeX, '暂停期间管道位置不可变');
+
+        assert(eng.resume(), '暂停态应允许恢复');
+        assertEqual(eng.state.phase, E.STATES.PLAYING);
+        eng.step(0.05);
+        assert(eng.state.pipes[0].x < snapPipeX, '恢复后管道应继续左移');
+      });
+
+      test('连续生成 60 根管道均满足安全边界与相邻高度差约束，且离屏自动回收', function () {
+        var eng = E.createEngine({ mode: 'classic', rng: makeSeededRng(2026) });
+        var cfg = eng.getModeConfig();
+        eng.enterReady();
+        eng.flap();
+
+        var seenIds = {};
+        var gapHistory = [];
+        var minCenter = cfg.minGapTop + cfg.pipeGap / 2;
+        var maxCenter = E.WORLD.PLAY_HEIGHT - cfg.minGapBottom - cfg.pipeGap / 2;
+
+        // 模拟长时间安全悬浮飞行，收集 60 根管道
+        for (var stepIdx = 0; stepIdx < 7000 && gapHistory.length < 60; stepIdx++) {
+          var nextPipe = eng.state.pipes.find(function (p) { return p.x + p.width >= eng.state.bird.x - 16; });
+          eng.state.bird.y = nextPipe ? nextPipe.gapY : 250;
+          eng.state.bird.vy = 0;
+          eng.step(1 / 60);
+
+          eng.state.pipes.forEach(function (p) {
+            if (!seenIds[p.id]) {
+              seenIds[p.id] = true;
+              gapHistory.push(p.baseGapY);
+            }
+          });
+        }
+
+        assert(gapHistory.length >= 60, '应至少生成 60 根管道');
+        assert(eng.state.pipes.length <= 5, '屏幕外管道应被及时回收，当前残留: ' + eng.state.pipes.length);
+
+        for (var i = 0; i < gapHistory.length; i++) {
+          assert(gapHistory[i] >= minCenter && gapHistory[i] <= maxCenter, '缺口高度越界: ' + gapHistory[i]);
+          if (i > 0) {
+            assert(Math.abs(gapHistory[i] - gapHistory[i - 1]) <= cfg.maxGapDelta + 1, '相邻缺口落差过大');
+          }
+        }
+      });
+
+      test('大师模式 10 根管道后启用上下浮动管道，且各模式独立记录最高分', function () {
+        var eng = E.createEngine({ mode: 'master', rng: makeSeededRng(77), bestScores: { relax: 12, classic: 8, master: 0 } });
+        eng.enterReady();
+        eng.flap();
+
+        var foundMoving = false;
+        for (var i = 0; i < 2000; i++) {
+          var nextPipe = eng.state.pipes.find(function (p) { return p.x + p.width >= eng.state.bird.x - 16; });
+          eng.state.bird.y = nextPipe ? nextPipe.gapY : 250;
+          eng.state.bird.vy = 0;
+          eng.step(1 / 60);
+          if (eng.state.pipes.some(function (p) { return p.moves; })) {
+            foundMoving = true;
+            break;
+          }
+        }
+        assert(foundMoving, '大师模式第 11 根管道起应出现浮动管道');
+
+        // 触发结算，确认只更新 master 最高分而不覆盖其他模式
+        eng.state.bird.y = E.WORLD.PLAY_HEIGHT;
+        eng.step(0.016);
+        assert(eng.state.bestScores.master >= 1, '大师模式最高分应已更新');
+        assertEqual(eng.state.bestScores.relax, 12, '休闲模式最高分应保持独立');
+        assertEqual(eng.state.bestScores.classic, 8, '经典模式最高分应保持独立');
+      });
+
+      test('徽章分级阈值准确（无 / 青铜 / 白银 / 黄金 / 铂金）', function () {
+        assertEqual(E.getMedalForScore(0), null);
+        assertEqual(E.getMedalForScore(9), null);
+        assertEqual(E.getMedalForScore(10).id, 'bronze');
+        assertEqual(E.getMedalForScore(19).id, 'bronze');
+        assertEqual(E.getMedalForScore(20).id, 'silver');
+        assertEqual(E.getMedalForScore(30).id, 'gold');
+        assertEqual(E.getMedalForScore(40).id, 'platinum');
+        assertEqual(E.getMedalForScore(99).id, 'platinum');
+      });
+
+      test('结算页防误触重开冷却机制生效', function () {
+        var eng = E.createEngine();
+        eng.enterReady();
+        eng.flap();
+        eng.state.pipes = [];
+        eng.state.bird.y = E.WORLD.PLAY_HEIGHT;
+        eng.step(0.016);
+        assertEqual(eng.state.phase, E.STATES.GAME_OVER);
+        assertEqual(eng.canRestartFromGameOver(), false, '刚结束瞬间应处于防误触冷却期');
+
+        eng.step(E.WORLD.GAME_OVER_RESTART_COOLDOWN + 0.05);
+        assertEqual(eng.canRestartFromGameOver(), true, '冷却结束后应允许快捷键重开');
+      });
+
+      // Run & render results
+      var passed = 0;
+      var failed = 0;
+      var listEl = document.getElementById('results');
+
+      cases.forEach(function (tc) {
+        var li = document.createElement('li');
+        li.className = 'item';
+        try {
+          tc.fn();
+          passed += 1;
+          li.innerHTML = '<span class="badge pass">PASS</span><div>' + tc.name + '</div>';
+        } catch (err) {
+          failed += 1;
+          li.innerHTML = '<span class="badge fail">FAIL</span><div>' + tc.name + '<div class="detail">' + (err && err.message ? err.message : String(err)) + '</div></div>';
+        }
+        listEl.appendChild(li);
+      });
+
+      var summaryEl = document.getElementById('summary');
+      summaryEl.className = 'summary ' + (failed === 0 ? 'pass' : 'fail');
+      summaryEl.textContent = (failed === 0 ? '全部通过：' : '存在失败：') + passed + ' / ' + cases.length + ' 项测试通过';
+      document.title = '[' + passed + '/' + cases.length + '] 云端飞鸟自测';
+    })();
+  </script>
+</body>
+</html>
