@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Place of Freedom · 离线游戏合集</title>
+  <style>
+    :root {
+      font-family: system-ui, "Microsoft YaHei", sans-serif;
+      color: #f7f3e9;
+      background: #14181d;
+    }
+    body {
+      box-sizing: border-box;
+      max-width: 68rem;
+      margin: 0 auto;
+      padding: clamp(1.25rem, 5vw, 4rem);
+    }
+    header {
+      padding: 0 0 1.75rem;
+      border-bottom: 1px solid #424951;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(2.2rem, 8vw, 4.25rem);
+      line-height: 1.05;
+      letter-spacing: -0.045em;
+    }
+    header p {
+      margin: 0.8rem 0 0;
+      line-height: 1.6;
+      color: #c4cbd3;
+    }
+    section { margin-top: 1.8rem; }
+    h2 {
+      margin: 0 0 0.85rem;
+      color: #ffce75;
+      font-size: 1rem;
+    }
+    ul {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+      gap: 0.65rem;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    li { display: flex; }
+    a {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.2rem;
+      box-sizing: border-box;
+      min-height: 3.75rem;
+      padding: 0.65rem 1rem;
+      border: 1px solid #424951;
+      border-radius: 0.5rem;
+      background: #20262d;
+      color: inherit;
+      font-weight: 650;
+      text-decoration: none;
+    }
+    a:hover, a:focus-visible {
+      border-color: #ffce75;
+      background: #2b3036;
+      text-decoration: underline;
+    }
+    a:focus-visible { outline: 2px solid #ffce75; outline-offset: 3px; }
+    a span { color: #c4cbd3; font-size: 0.82rem; font-weight: 400; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 lang="en">Place of Freedom</h1>
+    <p>离线游戏合集 · 选择一款开始。游玩后按浏览器的返回键回到这里。</p>
+  </header>
+  <main>
+    <section aria-labelledby="arcade">
+      <h2 id="arcade">街机</h2>
+      <ul>
+        <li><a href="tasks/snake/Play%20-%20gpt-6.2-sol.html">霓虹贪吃蛇 <span>GPT 版</span></a></li>
+        <li><a href="tasks/snake/Play%20-%20gemini-4-carbon.html">霓虹贪吃蛇 <span>Gemini 版</span></a></li>
+        <li><a href="tasks/flappy-bird/Play%20-%20gpt-6.2-sol.html">暮色飞行 <span>DUSKWING · GPT 版</span></a></li>
+        <li><a href="tasks/flappy-bird/Play%20-%20gemini-4-neon.html">云端飞鸟 <span>Gemini 版</span></a></li>
+        <li><a href="tasks/tank-trouble/Play.html">Shell Circuit <span>迷宫坦克</span></a></li>
+        <li><a href="tasks/breakout/Play.html">余烬打砖块</a></li>
+        <li><a href="tasks/tetris/Play.html">Stackline <span>落块游戏</span></a></li>
+      </ul>
+    </section>
+    <section aria-labelledby="puzzles">
+      <h2 id="puzzles">益智与棋盘</h2>
+      <ul>
+        <li><a href="tasks/2048/Play.html">叠序 <span>2048</span></a></li>
+        <li><a href="tasks/minesweeper/Play.html">扫雷</a></li>
+        <li><a href="tasks/sudoku/Play.html">数独</a></li>
+        <li><a href="tasks/spider-solitaire/Play.html">蜘蛛纸牌</a></li>
+        <li><a href="tasks/gomoku/Play.html">拾伍五子棋</a></li>
+        <li><a href="tasks/xiangqi/Play.html">河界中国象棋</a></li>
+        <li><a href="tasks/chess/Play.html">国际象棋</a></li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

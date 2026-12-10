@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Shell Circuit · Maze Tank Arena</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="maze.js"></script>
+  <script defer src="pathfinding.js"></script>
+  <script defer src="physics.js"></script>
+  <script defer src="rules.js"></script>
+  <script defer src="combat.js"></script>
+  <script defer src="ai.js"></script>
+  <script defer src="view.js"></script>
+  <script defer src="audio.js"></script>
+  <script defer src="main.js"></script>
+</head>
+<body>
+  <div class="site">
+    <header class="topbar">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><i></i></span> Shell Circuit</a>
+      <div class="top-actions">
+        <button id="theme" class="quiet" type="button" aria-pressed="false"><span class="theme-icon" aria-hidden="true"></span>Tactical theme</button>
+        <button id="sound" class="quiet" type="button" aria-pressed="false"><span class="sound-icon" aria-hidden="true">♪</span> Sound on</button>
+      </div>
+    </header>
+
+    <div class="intro">
+      <div><h1>MAZE ARENA<span>.</span></h1><p>Bank your shots. Survive the ricochet.</p></div>
+      <div class="match-tools" id="match-tools" hidden>
+        <button id="pause" class="quiet" type="button">Pause <kbd>Esc</kbd></button>
+        <button id="restart" class="quiet" type="button">Restart</button>
+        <button id="setup" class="quiet" type="button">Setup</button>
+      </div>
+    </div>
+
+    <main class="layout">
+      <aside class="panel">
+        <form id="lobby">
+          <h2>Match setup</h2>
+          <div class="presets" aria-label="Match presets">
+            <button type="button" data-preset="solo" aria-pressed="true">Solo</button>
+            <button type="button" data-preset="duel" aria-pressed="false">2P</button>
+            <button type="button" data-preset="trio" aria-pressed="false">3P</button>
+          </div>
+          <fieldset class="crew">
+            <legend>Drivers</legend>
+            <div class="slot" data-slot="0">
+              <label for="slot-0"><i class="chip red"></i>P1</label>
+              <select id="slot-0"><option value="human">Player</option><option value="ai">AI</option><option value="off">Off</option></select>
+              <select id="skill-0" aria-label="P1 AI difficulty" hidden><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select>
+            </div>
+            <div class="slot" data-slot="1">
+              <label for="slot-1"><i class="chip green"></i>P2</label>
+              <select id="slot-1"><option value="human">Player</option><option value="ai" selected>AI</option><option value="off">Off</option></select>
+              <select id="skill-1" aria-label="P2 AI difficulty"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select>
+            </div>
+            <div class="slot" data-slot="2">
+              <label for="slot-2"><i class="chip blue"></i>P3</label>
+              <select id="slot-2"><option value="human">Player</option><option value="ai">AI</option><option value="off" selected>Off</option></select>
+              <select id="skill-2" aria-label="P3 AI difficulty" hidden><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select>
+            </div>
+          </fieldset>
+          <label class="format-label" for="format">Match format</label>
+          <select id="format" class="format">
+            <option value="0">Free play</option>
+            <option value="5">First to 5</option>
+            <option value="10">First to 10</option>
+          </select>
+          <button id="start" class="primary" type="submit">Start match <span aria-hidden="true">↗</span></button>
+          <p id="lobby-error" class="error" role="alert" hidden>Enable at least two drivers.</p>
+        </form>
+        <section id="scoreboard" hidden aria-label="Scores">
+          <h2>Scoreboard</h2>
+          <p id="score-format" class="muted"></p>
+          <div id="scores"></div>
+        </section>
+        <section class="controls" aria-labelledby="controls-title">
+          <h3 id="controls-title">Driver controls</h3>
+          <div id="keys"></div>
+        </section>
+      </aside>
+
+      <section class="arena" aria-label="Maze arena">
+        <header class="arena-bar">
+          <div><span class="status-dot" aria-hidden="true"></span><span id="arena-status" role="status">Arena preview</span></div>
+          <span id="arena-size" class="mono"></span>
+        </header>
+        <div class="field" id="field">
+          <canvas id="arena" aria-label="Top-down tank maze">A browser with Canvas 2D is required.</canvas>
+          <div id="banner" class="banner" hidden><strong id="banner-title"></strong><span id="banner-detail"></span></div>
+          <div id="overlay" class="overlay" hidden>
+            <section class="overlay-card" aria-labelledby="overlay-title">
+              <h2 id="overlay-title">Paused</h2>
+              <p id="overlay-detail"></p>
+              <div id="overlay-keys"></div>
+              <div class="overlay-actions">
+                <button id="resume" type="button" class="primary">Resume</button>
+                <button id="overlay-setup" type="button" class="quiet">Setup</button>
+              </div>
+            </section>
+          </div>
+        </div>
+        <div class="arsenal" aria-label="Weapon pickups">
+          <span class="arsenal-label">Pickups</span>
+          <div class="weapons">
+            <span title="Laser · Instant ricochet beam"><canvas width="22" height="22" data-icon="laser" aria-hidden="true"></canvas>Laser</span>
+            <span title="Homing · Seeker that can track its owner"><canvas width="22" height="22" data-icon="homing" aria-hidden="true"></canvas>Homing</span>
+            <span title="Frag bomb · Press fire again to split into 14 shards"><canvas width="22" height="22" data-icon="frag" aria-hidden="true"></canvas>Frag bomb</span>
+            <span title="Gatling · 13-round automatic burst"><canvas width="22" height="22" data-icon="gatling" aria-hidden="true"></canvas>Gatling</span>
+            <span title="Mine · Arms after a short delay"><canvas width="22" height="22" data-icon="mine" aria-hidden="true"></canvas>Mine</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer><span>Local play · 2–3 drivers</span><a href="tests.html">Rules &amp; physics tests ↗</a></footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Stackline — Falling Block Arcade</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="rules.js" defer></script>
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="masthead">
+      <div class="brand">
+        <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <h1>STACKLINE<span>.</span></h1>
+      </div>
+      <div class="toolbar">
+        <button type="button" id="sound" aria-pressed="true" title="Toggle sound (M)">Sound on</button>
+        <button type="button" id="pause" title="Pause or resume (P or Esc)" disabled>Pause</button>
+      </div>
+    </header>
+
+    <main class="cabinet">
+      <section class="modes" aria-labelledby="mode-heading">
+        <h2 id="mode-heading">Game mode</h2>
+        <div class="mode-list" aria-label="Game mode">
+          <button type="button" data-mode="marathon" aria-pressed="true"><b>Marathon</b><span>Level up every 10 lines</span></button>
+          <button type="button" data-mode="sprint" aria-pressed="false"><b>Sprint</b><span>Race to 40 lines</span></button>
+          <button type="button" data-mode="ultra" aria-pressed="false"><b>Ultra</b><span>Score in 2 minutes</span></button>
+        </div>
+      </section>
+
+      <section class="telemetry" aria-label="Run statistics">
+        <div class="metric score"><span>Score</span><strong id="score">0</strong></div>
+        <div class="metric"><span>Lines</span><strong id="lines">0</strong></div>
+        <div class="metric"><span>Level</span><strong id="level">1</strong></div>
+        <div class="metric time"><span id="time-label">Time</span><strong id="time">0:00.00</strong></div>
+        <div class="metric best"><span id="best-label">Best score</span><strong id="best">—</strong></div>
+      </section>
+
+      <section class="playfield" aria-label="Playfield">
+        <div class="board-header">
+          <span id="mode-label">Marathon</span>
+          <span class="indicator" id="status" data-state="ready">Ready</span>
+        </div>
+        <div class="well">
+          <canvas id="board" width="320" height="640" tabindex="0" aria-label="Falling block playfield" aria-describedby="keyboard-guide"></canvas>
+          <div class="callout" id="callout" aria-hidden="true"></div>
+          <div class="overlay" id="overlay">
+            <div class="overlay-card">
+              <h2 id="overlay-title">Marathon</h2>
+              <p id="overlay-detail">Clear 10 lines to reach the next level.</p>
+              <button type="button" class="primary" id="play">Start run <span aria-hidden="true">→</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="progress" id="progress" role="progressbar" aria-label="Lines toward next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+      </section>
+
+      <aside class="previews" aria-label="Piece previews">
+        <section class="hold-panel" id="hold-panel" aria-labelledby="hold-heading">
+          <h2 id="hold-heading">Hold <kbd>C</kbd></h2>
+          <canvas id="hold-piece" width="120" height="54" role="img" aria-label="Hold empty"></canvas>
+        </section>
+        <section class="next-panel" aria-labelledby="next-heading">
+          <h2 id="next-heading">Next</h2>
+          <ol id="queue">
+            <li><canvas width="120" height="49" role="img" aria-label="Next 1 empty"></canvas></li>
+            <li><canvas width="120" height="49" role="img" aria-label="Next 2 empty"></canvas></li>
+            <li><canvas width="120" height="49" role="img" aria-label="Next 3 empty"></canvas></li>
+            <li><canvas width="120" height="49" role="img" aria-label="Next 4 empty"></canvas></li>
+            <li><canvas width="120" height="49" role="img" aria-label="Next 5 empty"></canvas></li>
+          </ol>
+        </section>
+      </aside>
+
+      <section class="touch-controls" aria-label="Touch controls">
+        <button type="button" data-action="hold"><b aria-hidden="true">◇</b><span>Hold</span></button>
+        <button type="button" data-action="ccw"><b aria-hidden="true">↶</b><span>Rotate left</span></button>
+        <button type="button" data-action="cw"><b aria-hidden="true">↷</b><span>Rotate right</span></button>
+        <button type="button" data-action="left"><b aria-hidden="true">←</b><span>Left</span></button>
+        <button type="button" data-action="soft"><b aria-hidden="true">↓</b><span>Soft drop</span></button>
+        <button type="button" data-action="right"><b aria-hidden="true">→</b><span>Right</span></button>
+        <button type="button" data-action="drop"><b aria-hidden="true">⇊</b><span>Hard drop</span></button>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div id="keyboard-guide" class="keyguide">
+        <span><kbd>←</kbd> <kbd>→</kbd> Move</span>
+        <span><kbd>↑</kbd> <kbd>Z</kbd> Rotate</span>
+        <span><kbd>↓</kbd> Soft drop</span>
+        <span><kbd>Space</kbd> Hard drop</span>
+        <span><kbd>C</kbd> Hold</span>
+        <span><kbd>P</kbd> Pause</span>
+        <span><kbd>R</kbd> Restart</span>
+      </div>
+      <a href="tests.html">Rule tests ↗</a>
+    </footer>
+    <output id="announcer" class="visually-hidden" aria-live="polite"></output>
+  </div>
+</body>
+</html>

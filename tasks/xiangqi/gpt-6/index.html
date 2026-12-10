@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eee8dc">
+  <title>河界 · 中国象棋</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="position.js"></script>
+  <script defer src="formats.js"></script>
+  <script defer src="rules.js"></script>
+  <script defer src="search.js"></script>
+  <script defer src="engine-client.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <a class="brand" href="index.html"><span class="seal" aria-hidden="true">弈</span> <span>河界 <small>XIANGQI</small></span></a>
+    <div class="mast-tools">
+      <a class="tool" href="tests.html">规则测试</a>
+      <button class="tool" id="theme" type="button" title="切换棋盘风格">宣纸</button>
+      <button class="tool" id="sound" type="button" aria-pressed="false" title="切换声音"><span aria-hidden="true">♪</span> <span id="sound-label">静音</span></button>
+    </div>
+  </header>
+  <main class="page">
+    <div class="page-heading"><h1>中国象棋</h1><span class="page-heading-line" aria-hidden="true"></span></div>
+    <div class="layout">
+      <section class="stage" aria-label="象棋棋盘">
+        <div class="board-caption">
+          <span id="top-player" class="player"></span>
+          <button class="tool flip" id="flip" type="button" title="翻转棋盘视角"><span aria-hidden="true">⇅</span> 翻转</button>
+        </div>
+        <div class="board-frame">
+          <div id="board" class="board" aria-label="九路十线象棋盘">
+            <div id="board-art" aria-hidden="true"></div>
+            <div id="squares" role="group" aria-label="棋盘交叉点，可用方向键移动"></div>
+            <div id="check-banner" class="check-banner" aria-hidden="true" hidden>将军！</div>
+          </div>
+        </div>
+        <div class="board-caption bottom-caption"><span id="bottom-player" class="player"></span><span id="board-note" class="board-note">选中棋子后落子</span></div>
+      </section>
+
+      <aside class="side">
+        <section class="panel" aria-labelledby="match-title">
+          <div class="panel-head"><h2 id="match-title">对局</h2><button id="new" class="primary" type="button">新局</button></div>
+          <div class="settings">
+            <label>模式<select id="mode"><option value="pve">人机对战</option><option value="pvp">本地双人</option></select></label>
+            <label id="color-field">执棋<select id="color"><option value="1">执红 · 先手</option><option value="-1">执黑 · 后手</option></select></label>
+            <label id="level-field">难度<select id="level"><option value="novice">入门</option><option value="club" selected>进阶</option><option value="expert">高手</option><option value="master">大师</option></select></label>
+          </div>
+          <div class="turn-card">
+            <span id="turn-stone" class="mini-stone" aria-hidden="true">帥</span>
+            <div role="status"><strong id="turn">红方行棋</strong><span id="detail">请选择一枚红棋</span></div>
+            <span id="thinking" class="thinking" aria-hidden="true" hidden></span>
+          </div>
+          <div class="actions">
+            <button id="undo" type="button"><span aria-hidden="true">↶</span> 悔棋</button>
+            <button id="hint" type="button"><span aria-hidden="true">◎</span> 支招</button>
+            <button id="draw" type="button">求和</button>
+            <button id="resign" type="button">认输</button>
+          </div>
+        </section>
+        <section class="panel notation-panel" aria-labelledby="record-title">
+          <div class="panel-head"><h2 id="record-title">棋谱</h2><button id="fen" class="link-button" type="button">FEN 局面</button></div>
+          <div class="record-head" aria-hidden="true"><span>回合</span><span>红方</span><span>黑方</span></div>
+          <div id="records" class="records" role="log" aria-label="对局棋谱"></div>
+          <p id="empty-record" class="empty-record">尚未落子</p>
+        </section>
+        <section class="panel stats-panel" id="stats-panel" aria-labelledby="stats-title">
+          <div class="panel-head"><h2 id="stats-title">本机战绩</h2><span class="stat-level" id="stat-level">进阶</span></div>
+          <div class="stats"><span><strong id="wins">0</strong>胜</span><span><strong id="draws">0</strong>和</span><span><strong id="losses">0</strong>负</span></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <dialog id="fen-dialog" aria-labelledby="fen-title">
+    <div class="dialog-head"><h2 id="fen-title">FEN 局面</h2><button class="tool" data-close="fen-dialog" type="button" aria-label="关闭">×</button></div>
+    <label for="fen-text">复制当前局面，或粘贴 FEN 后导入。</label>
+    <textarea id="fen-text" rows="4" spellcheck="false" autocomplete="off"></textarea>
+    <p id="fen-feedback" role="status" class="feedback"></p>
+    <div class="dialog-actions"><button class="tool" id="copy-fen" type="button">复制当前</button><button class="primary" id="import" type="button">导入局面</button></div>
+  </dialog>
+  <dialog id="decision-dialog" aria-labelledby="decision-title">
+    <div class="dialog-head"><h2 id="decision-title"></h2><button class="tool" data-close="decision-dialog" type="button" aria-label="关闭">×</button></div>
+    <p id="decision-text"></p>
+    <div class="dialog-actions"><button class="tool" data-close="decision-dialog" type="button">取消</button><button class="primary" id="confirm" type="button">确认</button></div>
+  </dialog>
+</body>
+</html>

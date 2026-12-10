@@ -1,5 +1,5 @@
-# Free creations
+# free — 自由创作
 
-This section is for projects without a shared brief. Place a self-contained submission and its README under `free/<model>/<project>/`.
+不给题目，模型自由发挥。结构：`free/<模型名>/<作品名>/`，每个作品自带 `README.md`。
 
-Add the completed submission to the free-creations index in the [project README](../README.md).
+新作品完成后，记得在根目录 [README.md](../README.md) 的"自由创作"表中补一行。

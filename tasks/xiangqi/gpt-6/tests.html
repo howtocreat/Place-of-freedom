@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>规则与引擎自测 · 河界</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .test-panel { margin-block: 16px; }
+    .test-panel ol { margin: 0; padding: 0; list-style: none; }
+    .test-panel li { display: grid; grid-template-columns: 44px 1fr; gap: 8px 12px; padding: 9px 0; border-top: 1px solid var(--rule); font-size: 13px; }
+    .test-panel li strong { color: #416449; }
+    .test-panel li.failed strong { color: #982c23; }
+    .test-panel li small { grid-column: 2; color: var(--muted); overflow-wrap: anywhere; }
+    .test-panel p { color: var(--muted); font-size: 13px; line-height: 1.6; }
+  </style>
+  <script defer src="position.js"></script>
+  <script defer src="formats.js"></script>
+  <script defer src="rules.js"></script>
+  <script defer src="search.js"></script>
+  <script defer src="engine-client.js"></script>
+  <script defer src="tests.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <a class="brand" href="index.html"><span class="seal" aria-hidden="true">弈</span> <span>河界 <small>XIANGQI</small></span></a>
+    <a class="tool" href="index.html">返回棋盘</a>
+  </header>
+  <main class="page">
+    <div class="page-heading"><h1>规则与引擎自测</h1><span class="page-heading-line" aria-hidden="true"></span></div>
+    <section class="panel test-panel">
+      <div class="panel-head"><h2 id="summary" role="status">准备运行</h2><button class="primary" type="button" id="rerun">重新测试</button></div>
+      <p>测试页与对弈共用规则和引擎。测速关闭开局库，固定随机种子。</p>
+    </section>
+    <section class="panel test-panel"><div class="panel-head"><h2>规则与战术</h2></div><ol id="cases"></ol></section>
+    <section class="panel test-panel"><div class="panel-head"><h2>四档实测</h2></div><ol id="bench"></ol></section>
+  </main>
+</body>
+</html>

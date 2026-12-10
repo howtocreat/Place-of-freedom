@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>拾伍 · 规则与 AI 测试</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="test-page">
+  <main class="test-shell">
+    <a href="index.html">← 返回五子棋</a>
+    <h1>规则与 AI 测试</h1>
+    <p id="test-summary" role="status">正在运行离线测试…</p>
+    <ol id="test-results"></ol>
+    <h2>三档 AI 实测</h2>
+    <p>棋力样本使用固定局面与可接受落点。计时为本机整次搜索耗时。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">难度</th><th scope="col">战术命中</th><th scope="col">中位耗时</th><th scope="col">最慢</th><th scope="col">最高搜索层</th><th scope="col">VCF 证杀</th></tr></thead>
+        <tbody id="benchmark"></tbody>
+      </table>
+    </div>
+    <details><summary>查看逐题落点、耗时与搜索数据</summary><pre id="benchmark-details"></pre></details>
+  </main>
+  <script src="board.js"></script>
+  <script src="patterns.js"></script>
+  <script src="rules.js"></script>
+  <script src="candidates.js"></script>
+  <script src="search.js"></script>
+  <script src="tests.js"></script>
+</body>
+</html>
+

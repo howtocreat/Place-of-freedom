@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spider Solitaire — Rule Tests</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    main { max-width: 800px; padding: 34px 22px; margin: auto; }
+    h1 { font-size: clamp(26px, 6vw, 44px); }
+    #summary { color: var(--gold); font-weight: 650; }
+    #results { padding-left: 24px; }
+    #results li { padding-block: 8px; border-bottom: 1px solid var(--line); }
+    #results .fail { color: #ffc9ad; }
+    #results small { display: block; color: var(--muted); margin-top: 3px; }
+  </style>
+  <script src="spider.js" defer></script>
+  <script src="tests.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>Spider Solitaire <em>Rule Tests</em></h1>
+    <p id="summary" role="status">Running tests…</p>
+    <ol id="results"></ol>
+    <p><a class="btn" href="index.html">Open game</a></p>
+  </main>
+</body>
+</html>

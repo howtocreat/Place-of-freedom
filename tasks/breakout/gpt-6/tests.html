@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>打砖块 · 离线规则测试</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="paddle.js"></script>
+  <script defer src="physics.js"></script>
+  <script defer src="levels.js"></script>
+  <script defer src="powerups.js"></script>
+  <script defer src="bricks.js"></script>
+  <script defer src="rules.js"></script>
+  <script defer src="tests.js"></script>
+  <style>
+    main { width: min(760px, calc(100% - 28px)); margin: 36px auto; }
+    h1 { margin: 12px 0; }
+    h2 { font-size: 15px; margin: 16px 0 8px; }
+    a { color: #d7c7ec; }
+    #summary { color: var(--accent); font-weight: bold; }
+    #summary[data-failed]:not([data-failed="0"]) { color: #ffb3a3; }
+    ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 5px; }
+    li { padding: 8px 10px; border-radius: 5px; background: #272132; }
+    li::before { content: "✓"; color: #c8f28c; margin-right: 8px; }
+    li.fail::before { content: "×"; color: #ffb3a3; }
+  </style>
+</head>
+<body>
+  <main>
+    <a href="index.html">返回余烬</a>
+    <h1>打砖块规则测试</h1>
+    <div class="panel">
+      <p id="summary" role="status">等待运行…</p>
+      <div id="results"></div>
+    </div>
+    <noscript><p>请启用 JavaScript 运行测试。</p></noscript>
+  </main>
+</body>
+</html>

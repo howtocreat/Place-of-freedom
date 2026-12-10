@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>国际象棋 · 规则与引擎测试</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="hash.js"></script>
+  <script defer src="notation.js"></script>
+  <script defer src="core.js"></script>
+  <script defer src="book.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="runtime.js"></script>
+  <script defer src="tests.js"></script>
+  <script defer src="test-page.js"></script>
+</head>
+<body>
+  <header class="topbar"><div class="topline"><div class="brand">CHESS</div><a class="top-button" href="index.html">返回棋局</a></div></header>
+  <main class="workspace">
+    <div class="page-heading"><h1>规则与引擎测试</h1></div>
+    <section class="card">
+      <div class="card-heading">
+        <h2 id="test-summary" role="status">等待测试</h2>
+        <button type="button" class="action" id="rerun">重新运行</button>
+      </div>
+      <ol id="test-results" class="test-results"></ol>
+    </section>
+    <section class="card benchmark">
+      <div class="card-heading"><h2>四档响应测试</h2><button type="button" class="action" id="benchmark">开始实测</button></div>
+      <p class="subtle">四档从同一中局搜索一手，另测大师档的备用时间切片。耗时与深度因设备而异。</p>
+      <ol id="bench-results" class="test-results" aria-live="polite"></ol>
+    </section>
+  </main>
+</body>
+</html>

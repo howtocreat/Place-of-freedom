@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>国际象棋 · Chess</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="hash.js"></script>
+  <script defer src="notation.js"></script>
+  <script defer src="core.js"></script>
+  <script defer src="book.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="runtime.js"></script>
+  <script defer src="pieces.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topline">
+      <div class="brand"><span id="brand-piece" class="brand-icon"></span><span>CHESS</span></div>
+      <div class="top-controls">
+        <button id="theme" type="button" class="top-button" aria-pressed="false" title="切换棋盘配色">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/></svg><span>木纹棋盘</span>
+        </button>
+        <button id="sound" type="button" class="top-button" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l4-4v14l-4-4H4z"/><path class="sound-wave" d="M15 9a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/><path class="sound-off" d="m16 10 4 4m0-4-4 4"/></svg><span>音效</span>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="workspace">
+    <div class="page-heading">
+      <h1>国际象棋</h1>
+      <div id="status" class="status" role="status"><i></i><span>白方行棋</span></div>
+    </div>
+    <div class="layout">
+      <section class="board-section" aria-label="对弈区域">
+        <div id="top-player" class="player"></div>
+        <div class="board-line">
+          <aside id="evaluation" class="evaluation" aria-label="局面评估">
+            <div class="eval-track"><div id="eval-fill"></div></div>
+            <output id="eval-number">0.0</output>
+          </aside>
+          <div class="board-frame"><div id="board" class="board" role="group" aria-label="国际象棋棋盘"></div></div>
+        </div>
+        <div id="bottom-player" class="player"></div>
+        <div class="actions" aria-label="对局操作">
+          <button type="button" id="undo" class="action">悔棋</button>
+          <button type="button" id="hint" class="action">支招</button>
+          <button type="button" id="flip" class="action">翻转</button>
+          <button type="button" id="draw" class="action">提和</button>
+          <button type="button" id="resign" class="action danger">认输</button>
+        </div>
+        <div id="announcement" class="notice" role="status"></div>
+      </section>
+      <aside class="sidebar" aria-label="对局面板">
+        <section class="card setup">
+          <div class="card-heading"><h2>对局设置</h2><span id="game-type" class="game-type">人机 · 进阶</span></div>
+          <div class="mode-switch" aria-label="对弈模式">
+            <button id="mode-ai" type="button" aria-pressed="true">人机对弈</button>
+            <button id="mode-local" type="button" aria-pressed="false">本地双人</button>
+          </div>
+          <div class="fields" id="ai-settings">
+            <label>AI 难度<select id="level"><option value="beginner">入门</option><option value="casual" selected>进阶</option><option value="expert">高手</option><option value="master">大师</option></select></label>
+            <label>执棋方<select id="color"><option value="white">白方</option><option value="black">黑方</option><option value="random">随机</option></select></label>
+          </div>
+          <button type="button" class="primary" id="new-game">开始新局</button>
+        </section>
+        <section class="card notation">
+          <div class="card-heading"><h2>着法记录</h2><span class="subtle" id="move-count">0 手</span></div>
+          <div class="move-head" aria-hidden="true"><span>回合</span><span>白方</span><span>黑方</span></div>
+          <p id="empty-moves" class="empty-state">首步落子后，棋谱会显示在这里。</p>
+          <ol id="moves" class="move-list" aria-label="SAN 棋谱"></ol>
+        </section>
+        <section class="card utilities">
+          <div class="eval-setting"><label for="eval-toggle">实时评估</label><input id="eval-toggle" type="checkbox" role="switch" checked></div>
+          <details class="utility-row">
+            <summary>FEN 局面</summary>
+            <label for="fen" class="sr-only">FEN 字符串</label>
+            <textarea id="fen" spellcheck="false" rows="3" aria-describedby="fen-info"></textarea>
+            <div class="fen-buttons"><button type="button" class="action" id="fen-load">导入局面</button><button type="button" class="action" id="fen-export">复制当前 FEN</button></div>
+            <p id="fen-info" class="subtle" role="status"></p>
+          </details>
+          <details class="utility-row">
+            <summary>人机战绩</summary>
+            <div class="score-head" aria-hidden="true"><span>难度</span><span>胜</span><span>和</span><span>负</span></div>
+            <div id="scores"></div>
+          </details>
+        </section>
+      </aside>
+    </div>
+  </main>
+  <dialog id="dialog">
+    <h2 id="dialog-title"></h2>
+    <p id="dialog-text"></p>
+    <div id="dialog-options"></div>
+    <form method="dialog"><button type="submit" class="action">取消</button></form>
+  </dialog>
+</body>
+</html>

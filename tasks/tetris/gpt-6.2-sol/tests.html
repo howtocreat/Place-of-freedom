@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Stackline — Rule tests</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="rules.js" defer></script>
+  <script src="rules-tests.js" defer></script>
+  <style>
+    .report { max-width: 790px; }
+    .report h1 { font-size: 1.5rem; }
+    .report h2 { color: var(--accent); }
+    .report a { color: var(--accent); }
+    .report ol { padding-left: 2rem; }
+    .report li { padding: 8px 10px; border-bottom: 1px solid var(--line); }
+    .report li b { color: var(--accent); margin-right: 8px; font-family: var(--mono); }
+    .report li[data-result="fail"] b, .report [data-result="fail"] { color: #ff9c9d; }
+  </style>
+</head>
+<body>
+  <main class="shell report">
+    <header class="masthead"><h1>Stackline rule tests</h1><a href="index.html">Back to game</a></header>
+    <h2 id="test-summary" aria-live="polite">Running tests…</h2>
+    <noscript>Enable JavaScript to run the offline tests.</noscript>
+    <ol id="test-results"></ol>
+  </main>
+</body>
+</html>

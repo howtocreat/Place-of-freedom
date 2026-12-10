@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#13111a">
+  <meta name="description" content="离线街机打砖块，六关接力与加速循环。">
+  <title>余烬 · Breakout</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="paddle.js"></script>
+  <script defer src="physics.js"></script>
+  <script defer src="levels.js"></script>
+  <script defer src="powerups.js"></script>
+  <script defer src="bricks.js"></script>
+  <script defer src="rules.js"></script>
+  <script defer src="audio.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <div class="identity">
+        <div class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <h1>余烬<span>BREAKOUT</span></h1>
+      </div>
+      <div class="toolbar">
+        <button id="sound" class="tool" type="button" aria-pressed="false"><span aria-hidden="true">♪</span> <b>音效开启</b></button>
+        <button id="pause" class="tool" type="button" aria-keyshortcuts="P Escape"><span aria-hidden="true">Ⅱ</span> <b>暂停</b></button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <section class="machine" aria-label="游戏区">
+        <div class="display">
+          <div class="stat"><span>分数</span><strong id="score">000000</strong></div>
+          <div class="stat"><span>最高分</span><strong id="best">000000</strong></div>
+          <div class="stat life-stat"><span>剩余生命</span><strong id="lives" aria-label="3 条命">◆ ◆ ◆</strong></div>
+        </div>
+        <div class="screen">
+          <div class="screen-top">
+            <span id="stage-tag">关卡 01</span>
+            <span id="combo" hidden></span>
+            <span id="brick-count"></span>
+          </div>
+          <canvas id="field" width="1600" height="1136" tabindex="0" aria-label="打砖块区域，使用鼠标、方向键或触屏拖动挡板"></canvas>
+          <div id="overlay" class="overlay">
+            <p id="overlay-note">第 1 周目 · 关卡 01</p>
+            <h2 id="overlay-title">彩虹阵</h2>
+            <button id="action" class="primary" type="button">发球 <span aria-hidden="true">↗</span></button>
+          </div>
+        </div>
+        <footer class="controls">
+          <span><kbd>←</kbd> <kbd>→</kbd> / <kbd>A</kbd> <kbd>D</kbd> 或拖动挡板</span>
+          <span><kbd>Space</kbd> / 点击发球、发射激光</span>
+        </footer>
+      </section>
+      <aside class="panel">
+        <section aria-labelledby="levels-title">
+          <div class="section-head">
+            <h2 id="levels-title">选择关卡</h2><span id="round">第 1 周目</span>
+          </div>
+          <div id="levels" class="levels"></div>
+          <p id="record" class="record">最高通关 <strong>—</strong></p>
+        </section>
+        <section class="capsule-panel" aria-labelledby="capsule-title">
+          <div class="section-head"><h2 id="capsule-title">道具胶囊</h2></div>
+          <div id="powers" class="powers"></div>
+          <p id="power-status" class="power-status" role="status">用挡板接住掉落胶囊</p>
+        </section>
+      </aside>
+    </div>
+    <noscript><p>请启用 JavaScript 运行游戏。</p></noscript>
+  </main>
+</body>
+</html>

@@ -1,30 +1,39 @@
-# Neon Snake · GPT
+# 霓虹贪吃蛇
 
-Version **1.0.0** is an offline browser game written in HTML, CSS, and JavaScript.
+当前版本为 **1.0.0**。使用原生 HTML、CSS 和 JavaScript，可离线游玩。
 
-## Play
+## 启动与操作
 
-1. Keep the game files together and open `index.html` in a browser.
-2. Choose Classic or Challenge and select **开始** (Start). Turn with the arrow keys, WASD, or the on-screen directions. The first valid perpendicular turn takes effect each tick.
-3. Use **暂停** (Pause) and **继续** (Resume). Switching tabs pauses the round until you resume.
-4. **重开** (Restart) starts a new round in the selected mode. Changing the mode ends the current round and returns it to the start screen.
+1. 保持项目文件在同一目录，双击 `index.html` 用浏览器打开。无需安装依赖或启动服务器。
+2. 选择经典模式或挑战模式，点击 **开始**。使用方向键、WASD 或屏幕上的方向按钮转向。每个移动节拍只接受第一次有效的垂直转向。
+3. 点击 **暂停** 停止移动，点击 **继续** 恢复。切到其他标签页时会自动暂停，返回后需要手动继续。
+4. 点击 **重开** 会立即开始当前模式的新一局。切换模式会结束当前一局，并等待玩家点击 **开始**。
 
-## Rules
+## 游戏规则
 
-- On the 20 × 20 board, the snake starts at row 10, column 10 with two segments extending left. The first food is at row 10, column 13. Later food spawns in free spaces.
-- Classic starts at 180 ms per move. Challenge starts at 130 ms with obstacles at columns 8–13 on rows 6 and 15.
-- Food adds 10 points and one segment. Every three pieces reduce the interval by 15 ms to a minimum of 70 ms.
-- Hitting a wall, obstacle, or occupied body space ends the round. The snake can enter the space vacated by its tail on that move. Fill all playable spaces to win.
-- Both modes keep independent best scores. When browser storage is blocked, scores last for the current page session.
+- 棋盘为 20×20，行列从 1 开始。蛇头在第 10 行第 10 列，蛇身向左延伸两格，初始方向向右。首个食物在第 10 行第 13 列，之后从没有蛇身和障碍的格子中随机选取。
+- 经典模式的初始移动间隔为 180 毫秒。挑战模式为 130 毫秒，第 6 行和第 15 行的第 8 至 13 列设有障碍。
+- 每吃一个食物加 10 分并增长一格。每吃三个食物，移动间隔缩短 15 毫秒，最低为 70 毫秒。
+- 越界、撞障碍或撞上本步仍被蛇身占据的格子即失败。允许进入本步腾出的蛇尾格。占满所有可用格即获胜。
+- 经典和挑战模式各自保存最高分。浏览器存储不可用时，最高分保留在当前页面，刷新或关闭页面即清空。
 
-## Source and tests
+## 文件与测试
 
-- `index.html` and `styles.css` define the interface.
-- `rules.js` implements the game rules shared by the game and tests. `game.js` handles input, timing, rendering, visibility, and high scores.
-- Open `tests.html` to run the tests in `tests.js`.
+- `index.html` 是正式游戏入口，`styles.css` 提供界面样式。
+- `rules.js` 实现棋盘、转向、移动、碰撞、食物生成和胜利判定，游戏与测试共用。
+- `game.js` 处理键盘、触控、节拍、页面可见性、渲染和最高分。
+- 双击 `tests.html` 会自动运行 `tests.js` 中的规则测试，并在页面显示结果。
 
-## Changelog
+## 交付记录
 
-**1.0.0 · 2026-11-27.** First release with both modes, keyboard and touch controls, pause, restart, and persistent scores. Verified from local files in Microsoft Edge 158 on Windows. All 15 rules tests passed, including turn limits, tail and body collisions, food placement, the speed floor, and full-board wins. Manual checks covered controls, scoring, growth, obstacles, tab switching, and storage fallback. Emulated 375 × 667 and 320 × 568 viewports showed the board and all controls above the fold. Both pages ran without HTTP requests or uncaught script errors.
+**1.0.0 · 2026-11-27**
 
-Persistence across sessions depends on the browser's local-file storage settings. The mobile checks used Edge emulation.
+- 首次交付经典和挑战两种模式、键盘和屏幕方向按钮、暂停和重开，以及独立的模式最高分。
+- 在 Windows 的 Microsoft Edge 158.0.4370.45 中通过 `file://` 打开游戏和测试页。实际运行验证了开局、计时移动、吃食增长、快速转向、方向键和 WASD、手动暂停和继续、重开、边界及障碍碰撞、切换标签页，以及最高分刷新后保留和存储禁用时的回退。两页运行期间均无 HTTP 请求或未捕获的脚本异常。
+- `tests.html` 显示 **15/15 项通过**，覆盖节拍转向限制、蛇尾与蛇身碰撞、空格食物生成、加速下限，以及两个模式的满盘胜利。
+- 在 Edge 模拟的 375×667 和 320×568 视口中，完整棋盘与四个方向按钮均在首屏内。触控模拟实际验证了点击开始和方向按钮转向。
+
+### 已知问题与验证范围
+
+- 本地文件的最高分跨次保存取决于浏览器对 `file://` 的存储支持和设置。拒绝存储时，最高分仅在当前页面有效。
+- 本次验证范围为 Windows 上的 Edge，手机尺寸和触控使用 Edge 模拟。

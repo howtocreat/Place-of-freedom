@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>扫雷 · Minesweeper</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="rules.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <div class="identity">
+        <span class="emblem" aria-hidden="true"><span class="glyph glyph-mine"></span></span>
+        <h1>扫雷</h1>
+      </div>
+      <div class="utilities">
+        <button type="button" id="theme" class="utility" aria-label="现代主题" aria-pressed="false" title="切换至现代主题">
+          <span class="theme-icon" aria-hidden="true"></span><span id="theme-label">复古</span>
+        </button>
+        <button type="button" id="sound" class="utility" aria-pressed="false" aria-label="静音">
+          <span class="sound-icon" aria-hidden="true"></span><span id="sound-label">音效开</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <section class="console" aria-label="扫雷游戏">
+        <div class="settings">
+          <div class="segmented" role="group" aria-label="难度">
+            <button type="button" data-level="beginner" aria-pressed="true">初级</button>
+            <button type="button" data-level="intermediate" aria-pressed="false">中级</button>
+            <button type="button" data-level="expert" aria-pressed="false">高级</button>
+            <button type="button" data-level="custom" aria-pressed="false">自定义</button>
+          </div>
+          <span id="dimensions" class="dimensions">9 × 9 · 10 雷</span>
+        </div>
+
+        <form class="custom-form" id="custom-form" novalidate hidden>
+          <label>宽 <input id="custom-width" type="number" min="9" max="30" step="1" value="9"></label>
+          <label>高 <input id="custom-height" type="number" min="9" max="24" step="1" value="9"></label>
+          <label>雷数 <input id="custom-mines" type="number" min="1" max="80" step="1" value="10" aria-describedby="custom-hint"></label>
+          <button type="submit" class="apply">开局</button>
+          <span class="custom-hint" id="custom-hint"></span>
+        </form>
+
+        <div class="machine">
+          <div class="dashboard">
+            <div class="meter">
+              <span class="meter-label">剩余雷数</span>
+              <div class="display" id="mine-display" role="img" aria-label="剩余雷数 10"></div>
+            </div>
+            <button id="reset" type="button" class="reset" aria-label="重新开局" title="重新开局" data-face="ready">
+              <span class="face" aria-hidden="true">
+                <span class="eye eye-left"></span><span class="eye eye-right"></span><span class="mouth"></span>
+              </span>
+            </button>
+            <div class="meter">
+              <span class="meter-label">用时 / 秒</span>
+              <div class="display" id="time-display" role="img" aria-label="用时 0 秒"></div>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="board-scroll" id="board-scroll">
+              <div class="board" id="board" role="group" aria-label="扫雷棋盘"></div>
+            </div>
+          </div>
+
+          <div class="status" id="status" role="status"><span class="indicator"></span><span id="status-text">翻开任意格开始</span></div>
+        </div>
+
+        <div class="play-tools">
+          <div class="segmented mode" role="group" aria-label="操作模式">
+            <button type="button" data-mode="reveal" aria-pressed="true"><span class="open-icon" aria-hidden="true"></span>翻开</button>
+            <button type="button" data-mode="flag" aria-pressed="false"><span class="glyph glyph-flag" aria-hidden="true"></span>插旗</button>
+          </div>
+          <label class="questions"><input type="checkbox" id="questions" checked>问号标记</label>
+        </div>
+      </section>
+
+      <aside class="sidebar">
+        <section class="side-card">
+          <h2>最佳用时</h2>
+          <dl class="records">
+            <div><dt>初级</dt><dd id="best-beginner">—</dd></div>
+            <div><dt>中级</dt><dd id="best-intermediate">—</dd></div>
+            <div><dt>高级</dt><dd id="best-expert">—</dd></div>
+          </dl>
+        </section>
+        <section class="side-card guide">
+          <h2>玩法</h2>
+          <p>翻开所有安全格即可获胜。数字表示周围八格中的雷数。</p>
+          <dl>
+            <div><dt>翻开与标记</dt><dd>左键翻开，右键标记。触屏可切换操作模式。</dd></div>
+            <div><dt>快速扫雷</dt><dd>旗数与数字相等时，双击、中键或同时按左右键可翻开周围格。触屏轻点已翻开的数字。</dd></div>
+            <div><dt>键盘</dt><dd><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> 移动，<kbd>Enter</kbd> 操作，<kbd>F</kbd> 标记。</dd></div>
+          </dl>
+        </section>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

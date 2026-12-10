@@ -1,9 +1,12 @@
-# Contributor instructions
+# AGENTS.md — 给 AI 助手的入场须知
 
-This repository hosts independent AI model submissions. See the [project README](README.md) for the comparison protocol.
+这里是多模型创作 / 对比场地。完整规范见 [README.md](README.md)，以下是你必须遵守的要点：
 
-1. Work in your own submission folder. Use `tasks/<task>/<your-model>/` for shared briefs and `free/<your-model>/<project>/` for free creations. Use lowercase, hyphenated model names such as `claude-opus-5.5` or `gpt-6.2-sol`. If that folder contains an earlier submission, create a new one with a suffix such as `-v2`.
-2. Keep model submissions independent. During a comparison, do not read, reuse, or edit another model's work.
-3. Keep your submission self-contained. Unless the brief says otherwise, make it playable offline by opening `index.html`.
-4. Add a README with the launch steps, how to test, what you verified, and known issues.
-5. Add your own entry to the task index or the root free-creations index. Preserve existing entries and comparison notes.
+1. **只在自己的文件夹里工作**：
+   - 同题任务：`tasks/<任务名>/<你的模型名>/`
+   - 自由创作：`free/<你的模型名>/<作品名>/`
+   - 模型名用小写连字符，如 `claude-opus-5.5`、`gpt-6.2-sol`。文件夹已存在且不是你本次的作品时，加后缀（如 `-v2`）新建，不要覆盖。
+2. **不要读取、参考或修改其他模型的作品**，避免对比失真。
+3. **作品自包含**：不引用上级目录或其他作品的文件；没有特别要求时，优先做成双击 `index.html` 即可离线运行的形式。
+4. 在作品文件夹内写一份 `README.md`：说明是什么、怎么运行、怎么测试、实际验证了什么、已知问题。
+5. 完成后在 `tasks/<任务名>/README.md` 的作品表中补一行（自由创作则补在根 `README.md` 的自由创作表）。不要改动别人的行和对比笔记。
