@@ -1,5 +1,7 @@
 (function () {
   "use strict";
+  const { t, fromSource } = window.GameLanguage;
+
 
   const rules = globalThis.SudokuRules;
   const generator = globalThis.SudokuGenerator;
@@ -69,7 +71,7 @@
       const row = get("record-rows").insertRow();
       const label = document.createElement("th");
       label.scope = "row";
-      label.textContent = DIFFICULTIES[level].label;
+      label.textContent = fromSource(DIFFICULTIES[level].label);
       row.append(label);
       statRows.set(level, { count: row.insertCell(), time: row.insertCell() });
     }
@@ -150,7 +152,7 @@
 
   function storageStatus() {
     get("storage-note").textContent = storageAvailable ?
-      "进度会自动保存。" : "此浏览器无法保存到磁盘。进度和纪录仅保留在当前页面。";
+      t("Progress is saved automatically.") : t("Storage is unavailable. Progress and records last until you close this page.");
   }
 
   function save() {
@@ -193,7 +195,10 @@
     if (timer.textContent !== value) timer.textContent = value;
   }
 
-  function message(text, tone = "") {
+  let feedbackText = () => "";
+  function message(format, tone = "") {
+    feedbackText = typeof format === "function" ? format : () => format;
+    const text = feedbackText();
     const node = get("message");
     if (node.textContent !== text) node.textContent = text;
     node.dataset.tone = tone;
@@ -232,9 +237,9 @@
   function renderPreferences() {
     document.documentElement.dataset.theme = preferences.dark ? "dark" : "light";
     get("theme").setAttribute("aria-pressed", preferences.dark);
-    get("theme").innerHTML = preferences.dark ? '<span aria-hidden="true">☀</span> 浅色' : '<span aria-hidden="true">☾</span> 夜间';
+    get("theme").innerHTML = preferences.dark ? t("<span aria-hidden=\"true\">☀</span> Light mode") : t("<span aria-hidden=\"true\">☾</span> Dark mode");
     get("sound").setAttribute("aria-pressed", preferences.sound);
-    get("sound").innerHTML = preferences.sound ? '<span aria-hidden="true">♪</span> 音效' : '<span aria-hidden="true">♪</span> 静音';
+    get("sound").innerHTML = preferences.sound ? t("<span aria-hidden=\"true\">♪</span> Sound on") : t("<span aria-hidden=\"true\">♪</span> Muted");
     get("mistakes").checked = preferences.mistakes;
     get("auto-notes").checked = preferences.autoNotes;
     storageStatus();
@@ -245,10 +250,11 @@
     for (const [level, row] of statRows) {
       const { completed, best } = records[level];
       total += completed;
+      row.count.previousElementSibling.textContent = fromSource(DIFFICULTIES[level].label);
       row.count.textContent = completed;
       row.time.textContent = best === null ? "—" : formatTime(best);
     }
-    get("record-total").textContent = total + " 局";
+    get("record-total").textContent = total + t(" games");
   }
 
   function renderBoard() {
@@ -277,9 +283,9 @@
       button.setAttribute("aria-invalid", conflict || mistake);
       button.tabIndex = index === selected ? 0 : -1;
       const noteDigits = mask ? DIGITS.filter((item) => mask & bit(item)) : [];
-      const content = digit ? (given ? "题面 " : "") + digit :
-        noteDigits.length ? "笔记 " + noteDigits.join("、") : "空格";
-      button.setAttribute("aria-label", `第 ${rowOf(index) + 1} 行第 ${columnOf(index) + 1} 列，${content}`);
+      const content = digit ? (given ? t("Given ") : "") + digit :
+        noteDigits.length ? t("Notes: ") + noteDigits.join("、") : t("Empty");
+      button.setAttribute("aria-label", t("Row {0}, column {1}: {2}", rowOf(index) + 1, columnOf(index) + 1, content));
       value.textContent = digit || "";
       notes.hidden = !mask || Boolean(digit);
       if (!notes.hidden) {
@@ -288,8 +294,8 @@
     }
     keys.forEach(({ button, count }, index) => {
       const remaining = 9 - placed[index + 1];
-      count.textContent = remaining + " 待填";
-      button.setAttribute("aria-label", `数字 ${index + 1}，剩余 ${remaining}`);
+      count.textContent = remaining + t(" left");
+      button.setAttribute("aria-label", t("Digit {0}, {1} left", index + 1, remaining));
       button.classList.toggle("done", remaining === 0);
     });
   }
@@ -300,15 +306,15 @@
     board.hidden = concealed;
     get("cover").hidden = !concealed;
     get("resume").hidden = generating || !game?.paused;
-    get("cover-text").textContent = generating ? "正在生成题目" : "游戏已暂停";
+    get("cover-text").textContent = generating ? t("Generating puzzle") : t("Paused");
     get("input-controls").classList.toggle("concealed", concealed);
     get("puzzle-label").textContent = game && !generating ?
-      `${DIFFICULTIES[game.difficulty].label} · ${game.clues} 条线索` : "准备棋盘";
+      t("{0} · {1} clues", fromSource(DIFFICULTIES[game.difficulty].label), game.clues) : t("Setting up the board");
     get("pause").disabled = generating || !game || game.finished;
     get("pause").textContent = game?.paused ? "▶" : "Ⅱ";
-    const pauseLabel = game?.paused ? "继续游戏" : "暂停";
+    const pauseLabel = game?.paused ? t("Resume") : t("Pause");
     get("pause").setAttribute("aria-label", pauseLabel);
-    get("pause").title = pauseLabel + "（P）";
+    get("pause").title = t("{0} (P)", pauseLabel);
     get("new-game").disabled = generating;
     radios.forEach((radio) => {
       radio.checked = radio.value === chosen;
@@ -360,7 +366,7 @@
       game.recorded = true;
       renderRecords();
     }
-    message("解题完成！用时 " + formatTime(game.elapsed) + "。", "success");
+    message(() => t("Puzzle solved! Time: {0}.", formatTime(game.elapsed)), "success");
     playSound(true);
   }
 
@@ -388,7 +394,7 @@
     const index = game.selected;
     const next = positionTools.enter(game.position, game.puzzle, index, digit, game.pencil);
     const mistake = preferences.mistakes && !game.pencil && digit !== 0 && digit !== game.solution[index];
-    const feedback = mistake ? "这一步的数字与答案不符。" : "";
+    const feedback = mistake ? () => t("That digit doesn't match the solution.") : "";
     if (commit(next, feedback, { mistake, sound: Boolean(digit) && !game.pencil })) focusCell();
   }
 
@@ -404,7 +410,7 @@
     if (game.finished) finish();
     else {
       startClock();
-      message(direction === "undo" ? "已撤销一步。" : "已重做一步。");
+      message(() => direction === "undo" ? t("Last move undone.") : t("Move redone."));
     }
     render();
     focusCell();
@@ -420,17 +426,19 @@
     if (index < 0) return;
     game.selected = index;
     const digit = game.solution[index];
-    const technique = easy && ["", "唯一候选", "某行、列或宫的唯一位置", "区块排除", "数对排除"][easy.technique];
-    const cell = `第 ${rowOf(index) + 1} 行第 ${columnOf(index) + 1} 列填 ${digit}。`;
-    const feedback = technique ? technique + "，" + cell : "提示，" + cell;
+    const technique = easy && ["", "Only candidate", "Only position in its row, column, or box", "Locked candidates", "Pair elimination"][easy.technique];
+    const feedback = () => {
+      const cell = t("Enter {2} in row {0}, column {1}.", rowOf(index) + 1, columnOf(index) + 1, digit);
+      return technique ? t("{0}: {1}", t(technique), cell) : t("Hint: ") + cell;
+    };
     commit(positionTools.enter(game.position, game.puzzle, index, digit), feedback, { hint: true, sound: true });
     focusCell();
   }
 
   function fillCandidates() {
     if (!game || board.hidden || game.finished || !preferences.autoNotes) return;
-    if (!commit(positionTools.fillCandidates(game.position), "已填入当前棋盘的合法候选。")) {
-      message("笔记已经是当前棋盘的合法候选。");
+    if (!commit(positionTools.fillCandidates(game.position), () => t("Filled blank cells with their valid candidates."))) {
+      message(() => t("Your notes already match the valid candidates."));
     }
   }
 
@@ -439,7 +447,7 @@
     game.paused = !game.paused;
     if (game.paused) stopClock();
     else startClock();
-    message(game.paused ? "计时已暂停。" : "继续解题。");
+    message(() => game.paused ? t("Timer paused.") : t("Puzzle resumed."));
     render();
     if (game.paused) get("resume").focus({ preventScroll: true });
     else focusCell();
@@ -451,7 +459,7 @@
     save();
     generating = true;
     hinted = -1;
-    message("正在生成题目…");
+    message(() => t("Generating puzzle…"));
     render();
     const steps = generator.generateSteps(difficulty);
 
@@ -469,7 +477,7 @@
           };
           generating = false;
           startClock();
-          message("选一个空格开始。");
+          message(() => t("Select an empty square to begin."));
           render();
           if (focus) focusCell();
           save();
@@ -524,8 +532,8 @@
   if (game) {
     chosen = game.difficulty;
     startClock();
-    if (game.finished) message("已完成 · " + formatTime(game.elapsed), "success");
-    else message(game.paused ? "计时已暂停。" : "已恢复上次进度。");
+    if (game.finished) message(() => t("Solved · ") + formatTime(game.elapsed), "success");
+    else message(() => game.paused ? t("Timer paused.") : t("Previous progress restored."));
     render();
   } else {
     newGame(chosen, false);
@@ -587,4 +595,8 @@
   setInterval(() => { if (startedAt !== null) save(); }, 1000);
   window.addEventListener("pagehide", save);
   document.addEventListener("visibilitychange", () => { if (document.hidden) save(); });
+  document.addEventListener("game-language-change", () => {
+    message(feedbackText, get("message").dataset.tone);
+    render();
+  });
 })();

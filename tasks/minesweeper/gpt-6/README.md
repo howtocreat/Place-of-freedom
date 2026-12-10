@@ -1,5 +1,7 @@
 # 扫雷 · Minesweeper
 
+游戏默认使用英语。点击游戏界面上方的「简体中文」或「English」可随时切换语言。
+
 经典扫雷的离线浏览器版。保留本目录中的文件，双击 [index.html](index.html) 即可游玩。游戏使用原生 HTML、CSS、JavaScript 和浏览器内置的 Web Audio API。
 
 ## 玩法

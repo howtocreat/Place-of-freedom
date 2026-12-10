@@ -4,10 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>Stackline — Falling Block Arcade</title>
+  <title data-zh='{"text0":"Stackline · 俄罗斯方块"}'>Stackline — Falling Block Arcade</title>
   <link rel="stylesheet" href="style.css">
+  <script src="i18n.js" defer></script>
   <script src="rules.js" defer></script>
   <script src="game.js" defer></script>
+  <style>
+    #language-toggle {
+      min-height: 34px; padding: 5px 9px; border: 1px solid currentColor;
+      border-radius: 6px; background: transparent; color: inherit;
+      cursor: pointer; font: 600 12px/1.2 system-ui, sans-serif; white-space: nowrap;
+    }
+    #language-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+    .has-language-toggle { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  </style>
 </head>
 <body>
   <div class="shell">
@@ -16,88 +26,89 @@
         <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <h1>STACKLINE<span>.</span></h1>
       </div>
-      <div class="toolbar">
-        <button type="button" id="sound" aria-pressed="true" title="Toggle sound (M)">Sound on</button>
-        <button type="button" id="pause" title="Pause or resume (P or Esc)" disabled>Pause</button>
+      <div class="toolbar has-language-toggle">
+        <button type="button" id="language-toggle" lang="zh-CN" title="Switch to Simplified Chinese">简体中文</button>
+        <button type="button" id="sound" aria-pressed="true" title="Toggle sound (M)" data-zh='{"text0":"音效开启","title":"切换音效（M）"}'>Sound on</button>
+        <button type="button" id="pause" title="Pause or resume (P or Esc)" disabled data-zh='{"text0":"暂停","title":"暂停或继续（P 或 Esc）"}'>Pause</button>
       </div>
     </header>
 
     <main class="cabinet">
       <section class="modes" aria-labelledby="mode-heading">
-        <h2 id="mode-heading">Game mode</h2>
-        <div class="mode-list" aria-label="Game mode">
-          <button type="button" data-mode="marathon" aria-pressed="true"><b>Marathon</b><span>Level up every 10 lines</span></button>
-          <button type="button" data-mode="sprint" aria-pressed="false"><b>Sprint</b><span>Race to 40 lines</span></button>
-          <button type="button" data-mode="ultra" aria-pressed="false"><b>Ultra</b><span>Score in 2 minutes</span></button>
+        <h2 id="mode-heading" data-zh='{"text0":"游戏模式"}'>Game mode</h2>
+        <div class="mode-list" aria-label="Game mode" data-zh='{"aria-label":"游戏模式"}'>
+          <button type="button" data-mode="marathon" aria-pressed="true"><b data-zh='{"text0":"马拉松"}'>Marathon</b><span data-zh='{"text0":"每消除 10 行升一级"}'>Level up every 10 lines</span></button>
+          <button type="button" data-mode="sprint" aria-pressed="false"><b data-zh='{"text0":"竞速"}'>Sprint</b><span data-zh='{"text0":"尽快消除 40 行"}'>Race to 40 lines</span></button>
+          <button type="button" data-mode="ultra" aria-pressed="false"><b data-zh='{"text0":"限时"}'>Ultra</b><span data-zh='{"text0":"在两分钟内尽量得分"}'>Score in 2 minutes</span></button>
         </div>
       </section>
 
-      <section class="telemetry" aria-label="Run statistics">
-        <div class="metric score"><span>Score</span><strong id="score">0</strong></div>
-        <div class="metric"><span>Lines</span><strong id="lines">0</strong></div>
-        <div class="metric"><span>Level</span><strong id="level">1</strong></div>
-        <div class="metric time"><span id="time-label">Time</span><strong id="time">0:00.00</strong></div>
-        <div class="metric best"><span id="best-label">Best score</span><strong id="best">—</strong></div>
+      <section class="telemetry" aria-label="Run statistics" data-zh='{"aria-label":"本局数据"}'>
+        <div class="metric score"><span data-zh='{"text0":"分数"}'>Score</span><strong id="score">0</strong></div>
+        <div class="metric"><span data-zh='{"text0":"消除行数"}'>Lines</span><strong id="lines">0</strong></div>
+        <div class="metric"><span data-zh='{"text0":"等级"}'>Level</span><strong id="level">1</strong></div>
+        <div class="metric time"><span id="time-label" data-zh='{"text0":"用时"}'>Time</span><strong id="time">0:00.00</strong></div>
+        <div class="metric best"><span id="best-label" data-zh='{"text0":"最高分"}'>Best score</span><strong id="best">—</strong></div>
       </section>
 
-      <section class="playfield" aria-label="Playfield">
+      <section class="playfield" aria-label="Playfield" data-zh='{"aria-label":"游戏区"}'>
         <div class="board-header">
-          <span id="mode-label">Marathon</span>
-          <span class="indicator" id="status" data-state="ready">Ready</span>
+          <span id="mode-label" data-zh='{"text0":"马拉松"}'>Marathon</span>
+          <span class="indicator" id="status" data-state="ready" data-zh='{"text0":"准备就绪"}'>Ready</span>
         </div>
         <div class="well">
-          <canvas id="board" width="320" height="640" tabindex="0" aria-label="Falling block playfield" aria-describedby="keyboard-guide"></canvas>
+          <canvas id="board" width="320" height="640" tabindex="0" aria-label="Falling block playfield" aria-describedby="keyboard-guide" data-zh='{"aria-label":"方块游戏区"}'></canvas>
           <div class="callout" id="callout" aria-hidden="true"></div>
           <div class="overlay" id="overlay">
             <div class="overlay-card">
-              <h2 id="overlay-title">Marathon</h2>
-              <p id="overlay-detail">Clear 10 lines to reach the next level.</p>
-              <button type="button" class="primary" id="play">Start run <span aria-hidden="true">→</span></button>
+              <h2 id="overlay-title" data-zh='{"text0":"马拉松"}'>Marathon</h2>
+              <p id="overlay-detail" data-zh='{"text0":"消除 10 行即可升到下一级。"}'>Clear 10 lines to reach the next level.</p>
+              <button type="button" class="primary" id="play" data-zh='{"text0":"开始"}'>Start run <span aria-hidden="true">→</span></button>
             </div>
           </div>
         </div>
-        <div class="progress" id="progress" role="progressbar" aria-label="Lines toward next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+        <div class="progress" id="progress" role="progressbar" aria-label="Lines toward next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-zh='{"aria-label":"升到下一级的进度"}'><i></i></div>
       </section>
 
-      <aside class="previews" aria-label="Piece previews">
+      <aside class="previews" aria-label="Piece previews" data-zh='{"aria-label":"方块预览"}'>
         <section class="hold-panel" id="hold-panel" aria-labelledby="hold-heading">
-          <h2 id="hold-heading">Hold <kbd>C</kbd></h2>
-          <canvas id="hold-piece" width="120" height="54" role="img" aria-label="Hold empty"></canvas>
+          <h2 id="hold-heading" data-zh='{"text0":"暂存"}'>Hold <kbd>C</kbd></h2>
+          <canvas id="hold-piece" width="120" height="54" role="img" aria-label="Hold empty" data-zh='{"aria-label":"暂无暂存方块"}'></canvas>
         </section>
         <section class="next-panel" aria-labelledby="next-heading">
-          <h2 id="next-heading">Next</h2>
+          <h2 id="next-heading" data-zh='{"text0":"下一块"}'>Next</h2>
           <ol id="queue">
-            <li><canvas width="120" height="49" role="img" aria-label="Next 1 empty"></canvas></li>
-            <li><canvas width="120" height="49" role="img" aria-label="Next 2 empty"></canvas></li>
-            <li><canvas width="120" height="49" role="img" aria-label="Next 3 empty"></canvas></li>
-            <li><canvas width="120" height="49" role="img" aria-label="Next 4 empty"></canvas></li>
-            <li><canvas width="120" height="49" role="img" aria-label="Next 5 empty"></canvas></li>
+            <li><canvas width="120" height="49" role="img" aria-label="Next 1 empty" data-zh='{"aria-label":"第 1 个预览槽为空"}'></canvas></li>
+            <li><canvas width="120" height="49" role="img" aria-label="Next 2 empty" data-zh='{"aria-label":"第 2 个预览槽为空"}'></canvas></li>
+            <li><canvas width="120" height="49" role="img" aria-label="Next 3 empty" data-zh='{"aria-label":"第 3 个预览槽为空"}'></canvas></li>
+            <li><canvas width="120" height="49" role="img" aria-label="Next 4 empty" data-zh='{"aria-label":"第 4 个预览槽为空"}'></canvas></li>
+            <li><canvas width="120" height="49" role="img" aria-label="Next 5 empty" data-zh='{"aria-label":"第 5 个预览槽为空"}'></canvas></li>
           </ol>
         </section>
       </aside>
 
-      <section class="touch-controls" aria-label="Touch controls">
-        <button type="button" data-action="hold"><b aria-hidden="true">◇</b><span>Hold</span></button>
-        <button type="button" data-action="ccw"><b aria-hidden="true">↶</b><span>Rotate left</span></button>
-        <button type="button" data-action="cw"><b aria-hidden="true">↷</b><span>Rotate right</span></button>
-        <button type="button" data-action="left"><b aria-hidden="true">←</b><span>Left</span></button>
-        <button type="button" data-action="soft"><b aria-hidden="true">↓</b><span>Soft drop</span></button>
-        <button type="button" data-action="right"><b aria-hidden="true">→</b><span>Right</span></button>
-        <button type="button" data-action="drop"><b aria-hidden="true">⇊</b><span>Hard drop</span></button>
+      <section class="touch-controls" aria-label="Touch controls" data-zh='{"aria-label":"触屏操作"}'>
+        <button type="button" data-action="hold"><b aria-hidden="true">◇</b><span data-zh='{"text0":"暂存"}'>Hold</span></button>
+        <button type="button" data-action="ccw"><b aria-hidden="true">↶</b><span data-zh='{"text0":"逆时针旋转"}'>Rotate left</span></button>
+        <button type="button" data-action="cw"><b aria-hidden="true">↷</b><span data-zh='{"text0":"顺时针旋转"}'>Rotate right</span></button>
+        <button type="button" data-action="left"><b aria-hidden="true">←</b><span data-zh='{"text0":"左移"}'>Left</span></button>
+        <button type="button" data-action="soft"><b aria-hidden="true">↓</b><span data-zh='{"text0":"软降"}'>Soft drop</span></button>
+        <button type="button" data-action="right"><b aria-hidden="true">→</b><span data-zh='{"text0":"右移"}'>Right</span></button>
+        <button type="button" data-action="drop"><b aria-hidden="true">⇊</b><span data-zh='{"text0":"硬降"}'>Hard drop</span></button>
       </section>
     </main>
 
     <footer class="footer">
       <div id="keyboard-guide" class="keyguide">
-        <span><kbd>←</kbd> <kbd>→</kbd> Move</span>
-        <span><kbd>↑</kbd> <kbd>Z</kbd> Rotate</span>
-        <span><kbd>↓</kbd> Soft drop</span>
-        <span><kbd>Space</kbd> Hard drop</span>
-        <span><kbd>C</kbd> Hold</span>
-        <span><kbd>P</kbd> Pause</span>
-        <span><kbd>R</kbd> Restart</span>
+        <span data-zh='{"text0":"移动"}'><kbd>←</kbd> <kbd>→</kbd> Move</span>
+        <span data-zh='{"text0":"旋转"}'><kbd>↑</kbd> <kbd>Z</kbd> Rotate</span>
+        <span data-zh='{"text0":"软降"}'><kbd>↓</kbd> Soft drop</span>
+        <span data-zh='{"text0":"硬降"}'><kbd data-zh='{"text0":"空格"}'>Space</kbd> Hard drop</span>
+        <span data-zh='{"text0":"暂存"}'><kbd>C</kbd> Hold</span>
+        <span data-zh='{"text0":"暂停"}'><kbd>P</kbd> Pause</span>
+        <span data-zh='{"text0":"重新开始"}'><kbd>R</kbd> Restart</span>
       </div>
-      <a href="tests.html">Rule tests ↗</a>
+      <a href="tests.html" data-zh='{"text0":"规则测试 ↗"}'>Rule tests ↗</a>
     </footer>
     <output id="announcer" class="visually-hidden" aria-live="polite"></output>
   </div>

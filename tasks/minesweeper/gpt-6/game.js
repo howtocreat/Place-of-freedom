@@ -1,5 +1,7 @@
 (() => {
   "use strict";
+  const { t } = window.GameLanguage;
+
 
   const { Game, PRESETS, normalizeCustom } = MinesweeperRules;
   const byId = (id) => document.getElementById(id);
@@ -90,21 +92,21 @@
   function renderPreferences() {
     document.documentElement.dataset.theme = modern ? "modern" : "retro";
     theme.setAttribute("aria-pressed", String(modern));
-    theme.title = modern ? "切换至复古主题" : "切换至现代主题";
-    byId("theme-label").textContent = modern ? "现代" : "复古";
+    theme.title = modern ? t("Switch to retro theme") : t("Switch to modern theme");
+    byId("theme-label").textContent = modern ? t("Modern") : t("Retro");
     sound.setAttribute("aria-pressed", String(muted));
-    sound.title = muted ? "恢复音效" : "静音";
-    byId("sound-label").textContent = muted ? "已静音" : "音效开";
+    sound.title = muted ? t("Unmute") : t("Mute");
+    byId("sound-label").textContent = muted ? t("Muted") : t("Sound on");
   }
 
   function renderBest() {
     for (const name of levels) {
-      byId("best-" + name).textContent = best[name] === undefined ? "—" : best[name] + " 秒";
+      byId("best-" + name).textContent = best[name] === undefined ? "—" : best[name] + t("s");
     }
   }
 
   function renderClock() {
-    display(byId("time-display"), String(seconds).padStart(3, "0"), "用时 " + seconds + " 秒");
+    display(byId("time-display"), String(seconds).padStart(3, "0"), t("Elapsed time: ") + seconds + t("s"));
   }
 
   function updateClock() {
@@ -128,26 +130,31 @@
   }
 
   const cellLabels = {
-    covered: "未翻开", flag: "已插旗", question: "问号", blast: "引爆的地雷",
-    mine: "地雷", "marked-mine": "已正确标记的地雷", wrong: "错旗",
+    covered: "Unrevealed", flag: "Flagged", question: "Question mark", blast: "Detonated mine",
+    mine: "Mine", "marked-mine": "Correctly flagged mine", wrong: "Incorrect flag",
   };
 
   function render() {
+    const locale = window.GameLanguage.locale;
+    const relabel = board.dataset.locale !== locale;
+    board.dataset.locale = locale;
     for (let index = 0; index < buttons.length; index++) {
       const cell = game.cells[index];
       const button = buttons[index];
       const state = cellState(cell, index);
       const number = state === "open" && cell.count > 0 ? String(cell.count) : "";
-      if (button.dataset.state === state && (button.dataset.number || "") === number) continue;
+      const unchanged = button.dataset.state === state && (button.dataset.number || "") === number;
+      if (unchanged && !relabel) continue;
 
       button.dataset.state = state;
       if (number) button.dataset.number = number;
       else delete button.dataset.number;
       const row = Math.floor(index / game.width) + 1;
       const column = index % game.width + 1;
-      const label = state === "open" ? (number ? "邻雷 " + number : "空白") : cellLabels[state];
-      button.setAttribute("aria-label", row + " 行 " + column + " 列，" + label);
+      const label = state === "open" ? (number ? t("Adjacent mines: ") + number : t("Blank")) : t(cellLabels[state]);
+      button.setAttribute("aria-label", t("Row {0}, column {1}: {2}", row, column, label));
 
+      if (unchanged) continue;
       const flag = state === "flag" || state === "wrong";
       const mine = state === "mine" || state === "blast" || state === "marked-mine";
       if (flag || mine) {
@@ -162,14 +169,14 @@
 
     const remaining = game.remainingMines;
     const counter = remaining < 0 ? "-" + String(-remaining).padStart(2, "0") : String(remaining).padStart(3, "0");
-    display(byId("mine-display"), counter, "剩余雷数 " + remaining);
+    display(byId("mine-display"), counter, t("Mines left: ") + remaining);
     status.dataset.phase = game.phase;
     status.closest(".machine").dataset.phase = game.phase;
     const messages = {
-      ready: "翻开任意格开始",
-      playing: "已翻开 " + game.openCount + " / " + (game.cells.length - game.mineCount) + " 个安全格",
-      won: "排雷完成 · " + seconds + " 秒" + (newBest ? " · 新纪录" : ""),
-      lost: "踩到地雷了。点击表情重新开局。",
+      ready: t("Reveal any cell to start"),
+      playing: t("Safe cells revealed: {0} / {1}", game.openCount, game.cells.length - game.mineCount),
+      won: t("Minefield cleared · ") + seconds + t("s") + (newBest ? t(" · New best") : ""),
+      lost: t("You hit a mine. Click the face to restart."),
     };
     if (statusText.textContent !== messages[game.phase]) statusText.textContent = messages[game.phase];
     paintFace();
@@ -289,7 +296,7 @@
     board.dataset.density = game.width <= 10 ? "narrow" : game.width <= 20 ? "medium" : "wide";
     board.replaceChildren(...buttons);
     scroll.scrollLeft = 0;
-    byId("dimensions").textContent = game.width + " × " + game.height + " · " + game.mineCount + " 雷";
+    byId("dimensions").textContent = t("{0} × {1} · {2} mines", game.width, game.height, game.mineCount);
     customForm.hidden = level !== "custom";
     for (const button of levelButtons) button.setAttribute("aria-pressed", String(button.dataset.level === level));
     renderClock();
@@ -304,8 +311,8 @@
   function describeCustom(config) {
     customFields[2].max = config.maxMines;
     const safeLimit = config.width * config.height - 9;
-    customHint.textContent = "雷数范围 1–" + config.maxMines + "。"
-      + (config.mines <= safeLimit ? "首击保护九宫格。" : "雷数较多，九宫格放不下时只保护首击格。");
+    customHint.textContent = t("Mine count: 1–{0}. ", config.maxMines)
+      + (config.mines <= safeLimit ? t("Your first click and its neighbors are safe.") : t("Only the first cell is safe if there are too many mines to protect its neighbors."));
   }
 
   function indexAt(event) {
@@ -452,4 +459,12 @@
   renderBest();
   describeCustom(custom);
   start();
+  document.addEventListener("game-language-change", () => {
+    renderPreferences();
+    renderBest();
+    renderClock();
+    byId("dimensions").textContent = t("{0} × {1} · {2} mines", game.width, game.height, game.mineCount);
+    if (!customForm.hidden) describeCustom(readCustom());
+    render();
+  });
 })();

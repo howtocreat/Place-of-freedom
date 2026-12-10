@@ -1,5 +1,7 @@
 # Stackline
 
+The game starts in English. Select **简体中文** or **English** in the header to switch languages during play.
+
 Stackline is an offline falling-block arcade game with Marathon, Sprint, and Ultra. Open [index.html](index.html) in a JavaScript-enabled browser. Keep the files in this folder together. The game and its rule tests use local HTML, CSS, JavaScript, and synthesized sound.
 
 ## Play

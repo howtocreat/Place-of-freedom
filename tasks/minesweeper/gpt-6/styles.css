@@ -440,7 +440,7 @@ kbd {
 }
 @media (max-width: 530px) {
   .shell { padding: 16px 10px 22px; }
-  .masthead { margin-bottom: 13px; }
+  .masthead { margin-bottom: 13px; flex-wrap: wrap; }
   .identity { gap: 8px; }
   .emblem { width: 38px; height: 38px; border-radius: 8px; }
   .emblem .glyph { font-size: 1.25rem; }
@@ -453,3 +453,12 @@ kbd {
   .board[data-density="medium"], .board[data-density="wide"] { --tile-size: 33px; }
   .custom-form { gap: 6px 8px; }
 }
+
+/* Language control in the preferences bar. */
+#language-toggle {
+  min-height: 34px; padding: 5px 9px; border: 1px solid currentColor;
+  border-radius: 6px; background: var(--utility); color: var(--page-text);
+  cursor: pointer; font: 600 12px/1.2 system-ui, sans-serif; white-space: nowrap;
+}
+#language-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.has-language-toggle { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }

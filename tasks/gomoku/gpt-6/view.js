@@ -176,8 +176,9 @@
       for (let point = 0; point < CELLS; point++) {
         const { button, stone } = this.cells[point];
         const move = positions.get(point);
-        const description = move ? (move.side === BLACK ? "黑棋" : "白棋") + " 第 " + move.number + " 手" :
-          forbiddenLabels[forbidden.get(point)] || "空点";
+        const { t, fromSource } = window.GameLanguage;
+        const description = move ? t("{0}, move {1}", t(move.side === BLACK ? "Black" : "White"), move.number) :
+          fromSource(forbiddenLabels[forbidden.get(point)] || "空点");
         button.className = "intersection";
         button.classList.toggle("occupied", Boolean(move));
         button.classList.toggle("last", last === point);

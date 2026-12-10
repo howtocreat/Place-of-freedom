@@ -1,5 +1,7 @@
 (function () {
   'use strict';
+  const { t } = window.GameLanguage;
+
 
   const $ = id => document.getElementById(id);
   const rules = window.Spider;
@@ -53,10 +55,10 @@
     const midnight = settings.theme === 'midnight';
     document.documentElement.dataset.theme = settings.theme;
     $('theme-button').setAttribute('aria-pressed', midnight);
-    $('theme-button').title = midnight ? 'Switch to classic green' : 'Switch to midnight blue';
+    $('theme-button').title = midnight ? t("Switch to classic green") : t("Switch to midnight blue");
     $('theme-button').querySelector('use').setAttribute('href', midnight ? '#icon-sun' : '#icon-moon');
     $('sound-button').setAttribute('aria-pressed', settings.muted);
-    $('sound-button').title = settings.muted ? 'Unmute sound' : 'Mute sound';
+    $('sound-button').title = settings.muted ? t("Unmute sound") : t("Mute sound");
     $('sound-button').querySelector('use').setAttribute('href', settings.muted ? '#icon-muted' : '#icon-sound');
   }
 
@@ -127,8 +129,10 @@
     soundQueue = [];
   }
 
-  function announce(message, tone = '') {
-    status.textContent = message;
+  let currentStatus = () => "";
+  function announce(format, tone = '') {
+    currentStatus = format;
+    status.textContent = format();
     status.dataset.tone = tone;
   }
 
@@ -167,8 +171,8 @@
   }
 
   function suitsLabel(card) {
-    const rank = { 1: 'Ace', 11: 'Jack', 12: 'Queen', 13: 'King' }[card.rank] || card.rank;
-    return `${rank} of ${card.suit}`;
+    const rank = { 1: t("Ace"), 11: t("Jack"), 12: t("Queen"), 13: t("King") }[card.rank] || card.rank;
+    return t("{0} of {1}", rank, t(card.suit));
   }
 
   function layout() {
@@ -227,7 +231,7 @@
     const focusedPile = active?.closest('.pile');
     const restoreFocus = focusColumn ?? (focusedPile ? Number(focusedPile.dataset.column) : null);
     const activeStock = active === stock;
-    $('difficulty-label').textContent = levels[state.difficulty];
+    $('difficulty-label').textContent = t(levels[state.difficulty]);
     $('score').textContent = state.score;
     $('moves').textContent = state.moves;
     $('undo-button').disabled = !canUndo;
@@ -236,10 +240,10 @@
     $('tableau').closest('.board').classList.toggle('won', rules.isWon(state));
 
     const deals = state.stock.length / rules.COLUMN_COUNT;
-    $('stock-count').textContent = `${deals} Left`;
+    $('stock-count').textContent = t("{0} Left", deals);
     stock.classList.toggle('has-stock', deals > 0);
     stock.disabled = deals === 0;
-    stock.setAttribute('aria-label', deals ? `Deal ten cards. ${deals} ${deals === 1 ? 'deal' : 'deals'} left.` : 'Stock empty');
+    stock.setAttribute('aria-label', deals ? t("Deal ten cards. {0} {1} left.", deals, deals === 1 ? 'deal' : 'deals') : t("Stock empty"));
     stock.innerHTML = deals ? [
       ...Array.from({ length: Math.min(3, deals - 1) }, (_, index) => `<span class="card back stock-layer" style="--offset:${2 * (Math.min(3, deals - 1) - index)}px" aria-hidden="true"></span>`),
       '<span class="card back stock-card" aria-hidden="true"><svg class="stock-arrow" viewBox="0 0 24 24"><path d="M12 4v15m-5-5 5 5 5-5M7 4h10"/></svg></span>',
@@ -249,7 +253,7 @@
     completed.innerHTML = Array.from({ length: rules.RUN_COUNT }, (_, index) => {
       const card = state.completed[index]?.[0];
       const slot = card ? `<span class="card face${color(card)}" aria-hidden="true">${face(card)}</span>` : '<span class="slot-glyph" aria-hidden="true">♠</span>';
-      const label = card ? `Completed ${card.suit} run` : `Empty run slot ${index + 1}`;
+      const label = card ? t("Completed {0} run", t(card.suit)) : t("Empty run slot {0}", index + 1);
       return `<div class="slot" role="img" aria-label="${label}">${slot}</div>`;
     }).join('');
 
@@ -258,11 +262,11 @@
         if (!card.faceUp) return `<span class="card back" aria-hidden="true" data-id="${card.id}"></span>`;
         const canLift = !rules.isWon(state) && rules.canLift(column, index);
         const end = index === column.length - 1;
-        const label = `${suitsLabel(card)}, column ${from + 1}${canLift && !end ? `, ${column.length - index} card run` : ''}`;
+        const label = t("{0}, column {1}{2}", suitsLabel(card), from + 1, canLift && !end ? t(", {0} card run", column.length - index) : '');
         return `<button type="button" class="card face${color(card)}${end ? ' landing' : ''}" data-id="${card.id}" data-index="${index}" data-lift="${canLift}" ${canLift || end ? '' : 'tabindex="-1"'} aria-label="${label}">${face(card)}</button>`;
       }).join('');
-      const empty = `<button type="button" class="slot landing" aria-label="Empty column ${from + 1}"><span class="slot-glyph" aria-hidden="true">♠</span></button>`;
-      return `<div class="pile" role="group" aria-label="Column ${from + 1}, ${column.length} cards" data-column="${from}">${cards || empty}</div>`;
+      const empty = `<button type="button" class="slot landing" aria-label="${t("Empty column {0}", from + 1)}"><span class="slot-glyph" aria-hidden="true">♠</span></button>`;
+      return `<div class="pile" role="group" aria-label="${t("Column {0}, {1} cards", from + 1, column.length)}" data-column="${from}">${cards || empty}</div>`;
     }).join('');
 
     layout();
@@ -291,7 +295,7 @@
     clearMarks();
     scroll.scrollTop = 0;
     render();
-    announce('Build suited runs from King to Ace.');
+    announce(() => t("Build suited runs from King to Ace."));
   }
 
   function cloneStack(cards, width, spacing, className) {
@@ -387,10 +391,10 @@
     render(keyboard && action.type === 'move' ? action.to : undefined);
     animateEvents(result.events, bounds);
     for (const event of result.events) play(event.type);
-    if (won) announce(`You won! All eight runs completed in ${formatTime(timePlayed())}.`, 'notice');
-    else if (collections.length) announce(`Completed ${collections.length === 1 ? `a ${collections[0].cards[0].suit} run` : `${collections.length} runs`}.`, 'notice');
-    else if (action.type === 'deal') announce('Dealt one card to each column.');
-    else announce(`Moved to column ${action.to + 1}.`);
+    if (won) announce(() => t("You won! All eight runs completed in {0}.", formatTime(timePlayed())), 'notice');
+    else if (collections.length) announce(() => t("Completed {0}.", collections.length === 1 ? t("a {0} run", t(collections[0].cards[0].suit)) : t("{0} runs", collections.length)), 'notice');
+    else if (action.type === 'deal') announce(() => t("Dealt one card to each column."));
+    else announce(() => t("Moved to column {0}.", action.to + 1));
     return true;
   }
 
@@ -405,7 +409,7 @@
     lastTap = null;
     render();
     play('undo');
-    announce('Last action undone.');
+    announce(() => t("Last action undone."));
   }
 
   function deal() {
@@ -415,7 +419,7 @@
     blocking = rules.emptyColumns(session.state);
     paintMarks();
     const columns = blocking.map(index => index + 1).join(', ');
-    announce(`Fill the empty ${blocking.length === 1 ? 'column' : 'columns'} (${columns}) before dealing.`, 'warning');
+    announce(() => t("Fill the empty {0} ({1}) before dealing.", blocking.length === 1 ? 'column' : 'columns', columns), 'warning');
   }
 
   function showHint() {
@@ -427,13 +431,16 @@
       const { from, to, reason, index } = hint;
       const source = tableau.children[from].querySelector(`[data-index="${index}"]`);
       source.scrollIntoView({ block: 'nearest' });
-      const detail = { suit: 'Join a suited run.', flip: 'Turn over a hidden card.', space: 'Free up a column.', rank: 'Build down by one rank.', empty: 'Use an empty column.' }[reason];
-      announce(`Column ${from + 1} → ${to + 1}. ${detail}`, 'notice');
+      const detail = {
+        suit: "Join a suited run.", flip: "Turn over a hidden card.",
+        space: "Free up a column.", rank: "Build down by one rank.", empty: "Use an empty column."
+      }[reason];
+      announce(() => t("Column {0} → {1}. {2}", from + 1, to + 1, t(detail)), 'notice');
     } else if (hint.type === 'deal') {
-      announce('No useful moves. Deal the next row from the stock.', 'notice');
+      announce(() => t("No useful moves. Deal the next row from the stock."), 'notice');
     } else if (hint.type === 'stuck') {
       if (hint.stockRemaining) blocking = hint.empty;
-      announce(hint.stockRemaining ? 'No useful moves. Empty columns block the stock. Try Undo.' : 'No useful moves and the stock is empty. Try Undo or start a new game.', 'warning');
+      announce(() => hint.stockRemaining ? t("No useful moves. Empty columns block the stock. Try Undo.") : t("No useful moves and the stock is empty. Try Undo or start a new game."), 'warning');
     }
     paintMarks();
   }
@@ -458,7 +465,7 @@
     if (doubleTap && target.dataset.lift === 'true') {
       const move = rules.bestMove(session.state, { from, index });
       if (move) act(move);
-      else announce('This card or run has no legal destination.', 'warning');
+      else announce(() => t("This card or run has no legal destination."), 'warning');
       lastTap = null;
       return;
     }
@@ -468,11 +475,12 @@
     if (target?.dataset.lift === 'true' && !wasSelected) {
       selected = { from, index };
       play('lift');
-      announce(`Selected ${suitsLabel(session.state.tableau[from][index])}. Choose a highlighted column.`);
+      const card = session.state.tableau[from][index];
+      announce(() => t("Selected {0}. Choose a highlighted column.", suitsLabel(card)));
     } else if (target && target.dataset.lift !== 'true') {
-      announce('Lift only a descending run of the same suit.', 'warning');
+      announce(() => t("Lift only a descending run of the same suit."), 'warning');
     } else {
-      announce(wasSelected ? 'Selection cleared.' : 'Select a face-up card or suited run.');
+      announce(() => wasSelected ? t("Selection cleared.") : t("Select a face-up card or suited run."));
     }
     paintMarks();
   }
@@ -531,7 +539,7 @@
     if (!dragging) return;
     suppressClick = true;
     if (event.type === 'pointerup' && to !== null && act({ type: 'move', from, index, to })) return;
-    announce('Drag canceled. Drop on a highlighted column.', 'warning');
+    announce(() => t("Drag canceled. Drop on a highlighted column."), 'warning');
     paintMarks();
   }
 
@@ -539,7 +547,7 @@
     const { difficulty } = session.state;
     $('new-form').querySelector(`[value="${difficulty}"]`).checked = true;
     $('new-description').textContent = startedGame && !rules.isWon(session.state)
-      ? 'Dealing a new game ends the current game.' : 'Choose how many suits to play with.';
+      ? t("Dealing a new game ends the current game.") : t("Choose how many suits to play with.");
     $('new-dialog').showModal();
   }
 
@@ -547,11 +555,11 @@
     $('statistics').innerHTML = Object.entries(levels).map(([level, label]) => {
       const { games, wins, high, best } = record(level);
       const percentage = games ? `${Math.round(wins / games * 100)}%` : '—';
-      return `<section class="stat-group"><h3>${label}</h3><dl>
-        <div><dt>Wins</dt><dd>${wins}</dd></div>
-        <div><dt>Win rate</dt><dd>${percentage}</dd></div>
-        <div><dt>High score</dt><dd>${high ?? '—'}</dd></div>
-        <div><dt>Best time</dt><dd>${best === null ? '—' : formatTime(best)}</dd></div>
+      return `<section class="stat-group"><h3>${t(label)}</h3><dl>
+        <div><dt>${t("Wins")}</dt><dd>${wins}</dd></div>
+        <div><dt>${t("Win rate")}</dt><dd>${percentage}</dd></div>
+        <div><dt>${t("High score")}</dt><dd>${high ?? '—'}</dd></div>
+        <div><dt>${t("Best time")}</dt><dd>${best === null ? '—' : formatTime(best)}</dd></div>
       </dl></section>`;
     }).join('');
     $('stats-dialog').showModal();
@@ -577,7 +585,7 @@
       clearMarks();
       lastTap = null;
       paintMarks();
-      announce('Selection cleared.');
+      announce(() => t("Selection cleared."));
     }
   });
   tableau.addEventListener('click', tap);
@@ -614,5 +622,10 @@
     else { enableAudio(); play('lift'); }
     updateSettings();
     save();
+  });
+  document.addEventListener("game-language-change", () => {
+    updateSettings();
+    render();
+    announce(currentStatus, status.dataset.tone);
   });
 }());

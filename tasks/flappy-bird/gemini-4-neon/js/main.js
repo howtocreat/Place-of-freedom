@@ -1,5 +1,7 @@
 (function () {
   'use strict';
+  const { t, fromSource } = window.GameLanguage;
+
 
   var EngineAPI = window.FlappyNeon.Engine;
   var AudioAPI = window.FlappyNeon.Audio;
@@ -161,8 +163,8 @@
       btn.type = 'button';
       btn.className = 'skin-btn' + (skin.id === prefs.skin ? ' is-active' : '');
       btn.dataset.skin = skin.id;
-      btn.setAttribute('aria-label', skin.name);
-      btn.title = skin.name;
+      btn.setAttribute('aria-label', fromSource(skin.name));
+      btn.title = fromSource(skin.name);
 
       var previewCanvas = document.createElement('canvas');
       previewCanvas.className = 'skin-preview';
@@ -191,7 +193,7 @@
         break;
       }
     }
-    skinNameLabel.textContent = activeSkin.name;
+    skinNameLabel.textContent = fromSource(activeSkin.name);
     var btns = skinPicker.querySelectorAll('.skin-btn');
     btns.forEach(function (btn) {
       btn.classList.toggle('is-active', btn.dataset.skin === prefs.skin);
@@ -207,9 +209,9 @@
 
   function syncModeUI() {
     var cfg = engine.getModeConfig();
-    hudModeLabel.textContent = cfg.label;
+    hudModeLabel.textContent = fromSource(cfg.label);
     hudBestValue.textContent = String(engine.state.bestScores[cfg.id] || 0);
-    modeSubtitle.textContent = cfg.subtitle;
+    modeSubtitle.textContent = fromSource(cfg.subtitle);
 
     var buttons = modeSelector.querySelectorAll('.seg-btn');
     buttons.forEach(function (btn) {
@@ -221,7 +223,7 @@
     var mode = renderer.getThemeMode();
     var meta = THEME_META[mode] || THEME_META.auto;
     themeIcon.innerHTML = meta.icon;
-    themeTag.textContent = meta.label;
+    themeTag.textContent = fromSource(meta.label);
   }
 
   function syncMuteUI() {
@@ -245,8 +247,9 @@
     var showPause = (phase === S.PLAYING || phase === S.PAUSED);
     pauseBtn.classList.toggle('hidden', !showPause);
     pauseIcon.innerHTML = phase === S.PAUSED ? ICONS.play : ICONS.pause;
-    pauseBtn.title = phase === S.PAUSED ? '继续游戏 (P)' : '暂停游戏 (P)';
+    pauseBtn.title = phase === S.PAUSED ? t("Resume (P)") : t("Pause (P)");
 
+    pauseBtn.setAttribute('aria-label', pauseBtn.title);
     modeStatusPill.classList.toggle('is-subtle', phase === S.PLAYING || phase === S.DYING);
     syncModeUI();
   }
@@ -272,11 +275,11 @@
     if (ev.medal) {
       medalSlot.classList.add('has-medal');
       medalSlot.innerHTML = createMedalSVG(ev.medal.id);
-      medalCaption.textContent = ev.medal.name;
+      medalCaption.textContent = fromSource(ev.medal.name);
     } else {
       medalSlot.classList.remove('has-medal');
       medalSlot.innerHTML = '';
-      medalCaption.textContent = '10分获青铜徽章';
+      medalCaption.textContent = t("Score 10 for a bronze medal");
     }
 
     if (targetScore === 0) {
@@ -584,4 +587,13 @@
   syncMuteUI();
   syncPhaseUI();
   window.requestAnimationFrame(frame);
+  document.addEventListener("game-language-change", () => {
+    buildSkinPicker();
+    syncThemeUI();
+    syncPhaseUI();
+    if (engine.state.phase === EngineAPI.STATES.GAME_OVER) {
+      var medal = EngineAPI.getMedalForScore(engine.state.score);
+      medalCaption.textContent = medal ? fromSource(medal.name) : t("Score 10 for a bronze medal");
+    }
+  });
 })();

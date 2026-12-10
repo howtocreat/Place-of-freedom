@@ -1,5 +1,7 @@
 # Spider Solitaire
 
+The game starts in English. Select **简体中文** or **English** in the header to switch languages during play.
+
 Clear the table by collecting eight suited runs from King to Ace. Double-click `index.html` in a modern browser to play from `file://`. Keep the files in this folder together. The game uses native HTML, CSS and JavaScript and runs entirely offline.
 
 ## Play

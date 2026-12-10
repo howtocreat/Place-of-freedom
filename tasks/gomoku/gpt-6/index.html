@@ -1,31 +1,41 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#ece8dd">
-  <title>拾伍 · 五子棋</title>
+  <title data-zh='{"text0":"拾伍 · 五子棋"}'>Fifteen · Gomoku</title>
   <link rel="stylesheet" href="style.css">
+  <style>
+    #language-toggle {
+      min-height: 34px; padding: 5px 9px; border: 1px solid currentColor;
+      border-radius: 6px; background: transparent; color: inherit;
+      cursor: pointer; font: 600 12px/1.2 system-ui, sans-serif; white-space: nowrap;
+    }
+    #language-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+    .has-language-toggle { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  </style>
 </head>
 <body>
   <div class="shell">
     <header class="site-header">
       <div class="brand">
         <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        <span class="brand-name">拾伍</span>
+        <span class="brand-name" data-zh='{"text0":"拾伍"}'>Fifteen</span>
         <span class="brand-roman" lang="en">GOMOKU</span>
       </div>
-      <div class="header-tools">
-        <button class="tool-button" id="theme" type="button" aria-pressed="false">深石主题</button>
-        <button class="tool-button" id="sound" type="button" aria-pressed="true">声音开启</button>
+      <div class="header-tools has-language-toggle">
+        <button type="button" id="language-toggle" lang="zh-CN" title="Switch to Simplified Chinese">简体中文</button>
+        <button class="tool-button" id="theme" type="button" aria-pressed="false" data-zh='{"text0":"深石主题"}'>Dark stone theme</button>
+        <button class="tool-button" id="sound" type="button" aria-pressed="true" data-zh='{"text0":"声音开启"}'>Sound on</button>
       </div>
     </header>
 
     <main class="game-layout">
       <section class="play-area" aria-labelledby="game-title">
         <div class="desk-heading">
-          <h1 id="game-title">五子棋</h1>
-          <p id="game-caption">人机对战 · 自由规则</p>
+          <h1 id="game-title" data-zh='{"text0":"五子棋"}'>Gomoku</h1>
+          <p id="game-caption" data-zh='{"text0":"人机对战 · 自由规则"}'>Vs. AI · Freestyle</p>
         </div>
 
         <div class="board-frame">
@@ -33,90 +43,91 @@
             <canvas id="board-surface" aria-hidden="true"></canvas>
             <div id="coordinates" aria-hidden="true"></div>
             <div id="win-lines" class="win-lines" aria-hidden="true"></div>
-            <div id="intersections" class="intersections" role="group" aria-label="十五乘十五棋盘"></div>
+            <div id="intersections" class="intersections" role="group" aria-label="15 × 15 board" data-zh='{"aria-label":"十五乘十五棋盘"}'></div>
           </div>
         </div>
 
         <div class="board-actions">
-          <button class="secondary" id="undo" type="button" disabled>悔棋</button>
-          <button class="secondary" id="review" type="button" disabled>复盘</button>
-          <span class="board-move" id="move-count">0 手 · 等待落子</span>
+          <button class="secondary" id="undo" type="button" disabled data-zh='{"text0":"悔棋"}'>Undo</button>
+          <button class="secondary" id="review" type="button" disabled data-zh='{"text0":"复盘"}'>Review</button>
+          <span class="board-move" id="move-count" data-zh='{"text0":"0 手 · 等待落子"}'>0 moves · Waiting for first move</span>
         </div>
         <div class="replay-bar" id="replay-bar" hidden>
-          <button class="secondary" type="button" id="review-prev" aria-label="上一手">‹</button>
-          <label><span id="review-count"></span><input type="range" id="review-step" aria-label="复盘手数"></label>
-          <button class="secondary" type="button" id="review-next" aria-label="下一手">›</button>
+          <button class="secondary" type="button" id="review-prev" aria-label="Previous move" data-zh='{"aria-label":"上一手"}'>‹</button>
+          <label><span id="review-count"></span><input type="range" id="review-step" aria-label="Review move number" data-zh='{"aria-label":"复盘手数"}'></label>
+          <button class="secondary" type="button" id="review-next" aria-label="Next move" data-zh='{"aria-label":"下一手"}'>›</button>
         </div>
       </section>
 
-      <aside class="side-panel" aria-label="对局控制">
-        <section class="panel turn-panel" aria-label="当前对局">
+      <aside class="side-panel" aria-label="Game controls" data-zh='{"aria-label":"对局控制"}'>
+        <section class="panel turn-panel" aria-label="Current game" data-zh='{"aria-label":"当前对局"}'>
           <span class="turn-token black" id="turn-token" aria-hidden="true"></span>
           <div class="turn-text">
-            <p class="current-turn" id="current-turn" role="status">你的回合 · 黑棋</p>
-            <p class="turn-detail" id="turn-detail">点击棋盘交叉点落子</p>
+            <p class="current-turn" id="current-turn" role="status" data-zh='{"text0":"你的回合 · 黑棋"}'>Your turn · Black</p>
+            <p class="turn-detail" id="turn-detail" data-zh='{"text0":"点击棋盘交叉点落子"}'>Click a board intersection to play</p>
           </div>
         </section>
 
         <section class="panel setup-panel" aria-labelledby="settings-title">
-          <h2 id="settings-title">对局设置</h2>
+          <h2 id="settings-title" data-zh='{"text0":"对局设置"}'>Game setup</h2>
           <fieldset>
-            <legend>对战模式</legend>
+            <legend data-zh='{"text0":"对战模式"}'>Game mode</legend>
             <div class="segmented">
-              <label><input type="radio" name="mode" value="pve" checked><span>人机对战</span></label>
-              <label><input type="radio" name="mode" value="pvp"><span>本地双人</span></label>
+              <label><input type="radio" name="mode" value="pve" checked><span data-zh='{"text0":"人机对战"}'>Vs. AI</span></label>
+              <label><input type="radio" name="mode" value="pvp"><span data-zh='{"text0":"本地双人"}'>Local two-player</span></label>
             </div>
           </fieldset>
           <div id="pve-options">
             <fieldset>
-              <legend>你的执子</legend>
+              <legend data-zh='{"text0":"你的执子"}'>Play as</legend>
               <div class="segmented">
-                <label><input type="radio" name="side" value="1" checked><span><i class="side-dot black"></i>黑棋先手</span></label>
-                <label><input type="radio" name="side" value="2"><span><i class="side-dot white"></i>白棋后手</span></label>
+                <label><input type="radio" name="side" value="1" checked><span data-zh='{"text0":"黑棋先手"}'><i class="side-dot black"></i>Black · First</span></label>
+                <label><input type="radio" name="side" value="2"><span data-zh='{"text0":"白棋后手"}'><i class="side-dot white"></i>White · Second</span></label>
               </div>
             </fieldset>
             <fieldset>
-              <legend>AI 难度</legend>
+              <legend data-zh='{"text0":"AI 难度"}'>AI difficulty</legend>
               <div class="segmented">
-                <label><input type="radio" name="difficulty" value="beginner"><span>入门</span></label>
-                <label><input type="radio" name="difficulty" value="advanced" checked><span>进阶</span></label>
-                <label><input type="radio" name="difficulty" value="master"><span>大师</span></label>
+                <label><input type="radio" name="difficulty" value="beginner"><span data-zh='{"text0":"入门"}'>Beginner</span></label>
+                <label><input type="radio" name="difficulty" value="advanced" checked><span data-zh='{"text0":"进阶"}'>Intermediate</span></label>
+                <label><input type="radio" name="difficulty" value="master"><span data-zh='{"text0":"大师"}'>Master</span></label>
               </div>
             </fieldset>
           </div>
-          <label class="rule-label" for="rule">棋局规则</label>
+          <label class="rule-label" for="rule" data-zh='{"text0":"棋局规则"}'>Rules</label>
           <select id="rule">
-            <option value="free">自由规则</option>
-            <option value="restricted">黑棋禁手</option>
+            <option value="free" data-zh='{"text0":"自由规则"}'>Freestyle</option>
+            <option value="restricted" data-zh='{"text0":"黑棋禁手"}'>Black restrictions</option>
           </select>
-          <p class="rule-detail" id="rule-detail">双方连成五子及以上即胜。</p>
-          <button class="primary" id="new-game" type="button">重新开局 <span aria-hidden="true">↗</span></button>
-          <p id="setup-note" class="setup-note" role="status" hidden>点击「重新开局」应用设置</p>
+          <p class="rule-detail" id="rule-detail" data-zh='{"text0":"双方连成五子及以上即胜。"}'>Either side wins with five or more in a row.</p>
+          <button class="primary" id="new-game" type="button" data-zh='{"text0":"重新开局"}'>New game <span aria-hidden="true">↗</span></button>
+          <p id="setup-note" class="setup-note" role="status" hidden data-zh='{"text0":"点击「重新开局」应用设置"}'>Select New game to apply your settings</p>
         </section>
 
         <section class="panel stats-panel" id="stats-panel" aria-labelledby="stats-title">
-          <div class="stats-heading"><h2 id="stats-title">人机战绩</h2><span id="stats-level">进阶</span></div>
+          <div class="stats-heading"><h2 id="stats-title" data-zh='{"text0":"人机战绩"}'>AI match record</h2><span id="stats-level" data-zh='{"text0":"进阶"}'>Intermediate</span></div>
           <dl class="scores">
-            <div><dd id="stat-win">0</dd><dt>胜</dt></div>
-            <div><dd id="stat-loss">0</dd><dt>负</dt></div>
-            <div><dd id="stat-draw">0</dd><dt>平</dt></div>
+            <div><dd id="stat-win">0</dd><dt data-zh='{"text0":"胜"}'>Win</dt></div>
+            <div><dd id="stat-loss">0</dd><dt data-zh='{"text0":"负"}'>Loss</dt></div>
+            <div><dd id="stat-draw">0</dd><dt data-zh='{"text0":"平"}'>Draw</dt></div>
           </dl>
-          <p class="storage-note" id="storage-note" hidden>战绩仅保留在当前页面。</p>
+          <p class="storage-note" id="storage-note" hidden data-zh='{"text0":"战绩仅保留在当前页面。"}'>Records last for this session only.</p>
         </section>
 
         <details class="display-options">
-          <summary>显示设置</summary>
+          <summary data-zh='{"text0":"显示设置"}'>Display settings</summary>
           <div>
-            <label><input id="numbers" type="checkbox"> 手数序号</label>
-            <label><input id="diagnostics" type="checkbox" checked> AI 耗时与评估</label>
-            <label><input id="forbidden" type="checkbox" checked> 棋盘禁手标记</label>
+            <label data-zh='{"text0":"手数序号"}'><input id="numbers" type="checkbox"> Move numbers</label>
+            <label data-zh='{"text0":"AI 耗时与评估"}'><input id="diagnostics" type="checkbox" checked> AI time and evaluation</label>
+            <label data-zh='{"text0":"棋盘禁手标记"}'><input id="forbidden" type="checkbox" checked> Mark forbidden moves</label>
           </div>
         </details>
-        <a class="test-link" href="tests.html">规则与 AI 自测 ↗</a>
+        <a class="test-link" href="tests.html" data-zh='{"text0":"规则与 AI 自测 ↗"}'>Rules and AI tests ↗</a>
       </aside>
     </main>
   </div>
 
+  <script src="i18n.js"></script>
   <script src="board.js"></script>
   <script src="patterns.js"></script>
   <script src="rules.js"></script>

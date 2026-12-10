@@ -1,5 +1,7 @@
 (function () {
   "use strict";
+  const { t } = window.GameLanguage;
+
 
   const R = window.StacklineRules;
   const DAS = 150;
@@ -123,9 +125,9 @@
     text(ui.score, number.format(game?.score ?? 0));
     text(ui.lines, lines);
     text(ui.level, game?.level ?? 1);
-    text(ui["time-label"], mode === "ultra" ? "Time left" : "Time");
+    text(ui["time-label"], mode === "ultra" ? t("Time left") : t("Time"));
     text(ui.time, timeText(mode === "ultra" ? R.ULTRA_TIME - elapsed : elapsed));
-    text(ui["best-label"], mode === "sprint" ? "Best time" : "Best score");
+    text(ui["best-label"], mode === "sprint" ? t("Best time") : t("Best score"));
     text(ui.best, best === null ? "—" : mode === "sprint" ? timeText(best) : number.format(best));
     ui.progress.firstElementChild.style.transform = "scaleX(" + ratio + ")";
     ui.progress.setAttribute("aria-valuenow", Math.round(100 * ratio));
@@ -136,32 +138,32 @@
     const paused = phase === "paused";
     const finished = phase === "finished";
     const sprintComplete = game?.over === "sprint";
-    text(ui["mode-label"], MODES[mode].name);
-    text(ui.status, STATUS[phase]);
+    text(ui["mode-label"], t(MODES[mode].name));
+    text(ui.status, t(STATUS[phase]));
     ui.status.dataset.state = phase;
-    text(ui.pause, paused ? "Resume" : "Pause");
+    text(ui.pause, paused ? t("Resume") : t("Pause"));
     ui.pause.disabled = ready || finished;
     ui.overlay.hidden = phase === "playing";
     modeButtons.forEach((button) => {
       button.setAttribute("aria-pressed", String(button.dataset.mode === mode));
     });
     ui.progress.setAttribute("aria-label", {
-      marathon: "Progress toward the next level", sprint: "Progress toward 40 lines", ultra: "Time elapsed",
+      marathon: t("Progress toward the next level"), sprint: t("Progress toward 40 lines"), ultra: t("Time elapsed"),
     }[mode]);
     if (ready) {
-      text(ui["overlay-title"], MODES[mode].name);
-      text(ui["overlay-detail"], MODES[mode].intro);
-      text(ui.play.firstChild, "Start run ");
+      text(ui["overlay-title"], t(MODES[mode].name));
+      text(ui["overlay-detail"], t(MODES[mode].intro));
+      text(ui.play.firstChild, t("Start run "));
     } else if (paused) {
-      text(ui["overlay-title"], "Paused");
-      text(ui["overlay-detail"], "Resume when you’re ready.");
-      text(ui.play.firstChild, "Resume ");
+      text(ui["overlay-title"], t("Paused"));
+      text(ui["overlay-detail"], t("Resume when you’re ready."));
+      text(ui.play.firstChild, t("Resume "));
     } else if (finished) {
-      const title = { sprint: "Sprint complete", time: "Time’s up", "block-out": "Top out", "lock-out": "Top out" };
-      const result = sprintComplete ? timeText(game.elapsed) : number.format(game.score) + " points";
+      const title = { sprint: t("Sprint complete"), time: t("Time’s up"), "block-out": t("Top out"), "lock-out": t("Top out") };
+      const result = sprintComplete ? timeText(game.elapsed) : number.format(game.score) + t(" points");
       text(ui["overlay-title"], title[game.over]);
-      text(ui["overlay-detail"], result + (newRecord ? " · New best" : ""));
-      text(ui.play.firstChild, "Play again ");
+      text(ui["overlay-detail"], result + (newRecord ? t(" · New best") : ""));
+      text(ui.play.firstChild, t("Play again "));
     }
     if (phase !== "playing") text(ui.announcer, ui["overlay-title"].textContent);
     updateRun();
@@ -170,10 +172,10 @@
   }
 
   function updateSound() {
-    text(ui.sound, muted ? "Sound off" : "Sound on");
+    text(ui.sound, muted ? t("Sound off") : t("Sound on"));
     ui.sound.setAttribute("aria-pressed", String(!muted));
     if (!Audio || audioFailed) {
-      text(ui.sound, "Sound unavailable");
+      text(ui.sound, t("Sound unavailable"));
       ui.sound.disabled = true;
     }
   }
@@ -251,7 +253,7 @@
   function preview(canvas, type, label) {
     const ctx = canvas.getContext("2d");
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    canvas.setAttribute("aria-label", label + (type ? " " + type : " empty"));
+    canvas.setAttribute("aria-label", label + (type ? " " + type : t(" empty")));
     if (!type) {
       ctx.fillStyle = "#465660";
       ctx.fillRect(canvas.width / 2 - 7, canvas.height / 2, 14, 2);
@@ -272,7 +274,7 @@
     const types = [game?.held, ...(game?.next ?? [])];
     const signature = types.join(",");
     if (signature !== lastPreviews) {
-      previews.forEach((canvas, i) => preview(canvas, types[i], i ? "Next " + i : "Hold"));
+      previews.forEach((canvas, i) => preview(canvas, types[i], i ? t("Next ") + i : t("Hold")));
       lastPreviews = signature;
     }
     ui["hold-panel"].dataset.used = String(game?.holdUsed ?? false);
@@ -362,7 +364,7 @@
   }
 
   function showPlacement(event) {
-    const { lines, spin, perfect, award, levelUp } = event;
+    const { lines, spin, levelUp } = event;
     if (lines) {
       const particles = [];
       for (const { y, row } of event.cleared) {
@@ -378,25 +380,28 @@
       }
       effect = { time: game.elapsed, cleared: event.cleared, particles };
     }
-    const lineName = ["", "Single", "Double", "Triple", "Tetris"][lines];
-    const name = spin ? (spin === "mini" ? "Mini T-Spin" : "T-Spin") + (lines ? " " + lineName : "") : lineName;
-    if (name) {
-      const detail = [];
-      if (perfect) detail.push("Perfect clear");
-      if (award.boosted) detail.push("Back-to-back");
-      if (award.combo > 0) detail.push("Combo ×" + award.combo);
-      if (levelUp) detail.push("Level " + game.level);
-      const title = document.createElement("b");
-      const subtitle = document.createElement("span");
-      title.textContent = name;
-      subtitle.textContent = detail.join(" · ");
-      ui.callout.replaceChildren(title, subtitle);
-      text(ui.announcer, [name, ...detail].join(". "));
-      message = { time: game.elapsed };
-    }
+    if (lines || spin) renderCallout(event, game.elapsed);
     if (spin) playSound("spin", 0.05);
     else if (lines) playSound(lines === 4 ? "tetris" : "clear", 0.05);
     if (levelUp) playSound("level", 0.27);
+  }
+
+  function renderCallout(event, time) {
+    const { lines, spin, perfect, award, levelUp } = event;
+    const lineName = ["", t("Single"), t("Double"), t("Triple"), t("Tetris")][lines];
+    const name = spin ? (spin === "mini" ? t("Mini T-Spin") : t("T-Spin")) + (lines ? " " + lineName : "") : lineName;
+    const detail = [];
+    if (perfect) detail.push(t("Perfect clear"));
+    if (award.boosted) detail.push(t("Back-to-back"));
+    if (award.combo > 0) detail.push(t("Combo ×") + award.combo);
+    if (levelUp) detail.push(t("Level ") + game.level);
+    const title = document.createElement("b");
+    const subtitle = document.createElement("span");
+    title.textContent = name;
+    subtitle.textContent = detail.join(" · ");
+    ui.callout.replaceChildren(title, subtitle);
+    text(ui.announcer, [name, ...detail].join(". "));
+    message = { time, event };
   }
 
   function endRun() {
@@ -636,4 +641,9 @@
   updatePanel();
   sizeBoard();
   requestAnimationFrame(frame);
+  document.addEventListener("game-language-change", () => {
+    updateSound();
+    updatePanel();
+    if (message) renderCallout(message.event, message.time);
+  });
 }());

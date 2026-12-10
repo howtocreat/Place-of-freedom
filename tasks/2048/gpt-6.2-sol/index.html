@@ -1,25 +1,36 @@
 <!doctype html>
-<html lang="zh-Hans" data-theme="warm">
+<html lang="en" data-theme="warm">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f2e9">
-  <title>叠序 · 2048</title>
+  <title data-zh='{"text0":"叠序 · 2048"}'>Tile Stack · 2048</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
+  <script src="i18n.js" defer></script>
   <script src="rules.js" defer></script>
   <script src="game.js" defer></script>
+  <style>
+    #language-toggle {
+      min-height: 34px; padding: 5px 9px; border: 1px solid currentColor;
+      border-radius: 6px; background: transparent; color: inherit;
+      cursor: pointer; font: 600 12px/1.2 system-ui, sans-serif; white-space: nowrap;
+    }
+    #language-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+    .has-language-toggle { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  </style>
 </head>
 <body>
   <div class="shell">
     <header class="topbar">
-      <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>叠序</div>
-      <div class="preferences" aria-label="偏好设置">
-        <button id="theme" class="pill" type="button" aria-label="深夜主题" aria-pressed="false">
-          <span class="theme-mark" aria-hidden="true"></span><span id="theme-label" aria-hidden="true">暖色</span>
+      <div class="brand" data-zh='{"text0":"叠序"}'><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Tile Stack</div>
+      <div class="preferences has-language-toggle" aria-label="Preferences" data-zh='{"aria-label":"偏好设置"}'>
+        <button type="button" id="language-toggle" lang="zh-CN" title="Switch to Simplified Chinese">简体中文</button>
+        <button id="theme" class="pill" type="button" aria-label="Night theme" aria-pressed="false" data-zh='{"aria-label":"深夜主题"}'>
+          <span class="theme-mark" aria-hidden="true"></span><span id="theme-label" aria-hidden="true" data-zh='{"text0":"暖色"}'>Warm</span>
         </button>
-        <button id="sound" class="pill" type="button" aria-label="音效" aria-pressed="true">
-          <span class="sound-mark" aria-hidden="true"><i></i><i></i><i></i></span><span id="sound-label" aria-hidden="true">音效开</span>
+        <button id="sound" class="pill" type="button" aria-label="Sound" aria-pressed="true" data-zh='{"aria-label":"音效"}'>
+          <span class="sound-mark" aria-hidden="true"><i></i><i></i><i></i></span><span id="sound-label" aria-hidden="true" data-zh='{"text0":"音效开"}'>Sound on</span>
         </button>
       </div>
     </header>
@@ -27,48 +38,48 @@
     <main class="game-layout">
       <section class="overview" aria-labelledby="title">
         <h1 id="title">2048<span>.</span></h1>
-        <p class="intro">滑动数字，合并相同方块。<br class="desktop-break">从两个小方块开始，试着拼出 2048。</p>
-        <dl class="stats" aria-label="对局统计">
+        <p class="intro" data-zh='{"text0":"滑动数字，合并相同方块。","text1":"从两个小方块开始，试着拼出 2048。"}'>Slide tiles to merge matching numbers.<br class="desktop-break">Start with two tiles and try to reach 2048.</p>
+        <dl class="stats" aria-label="Game statistics" data-zh='{"aria-label":"对局统计"}'>
           <div class="stat stat-score">
-            <dt>当前分数</dt><dd><span id="score">0</span><span id="gains" aria-hidden="true"></span></dd>
+            <dt data-zh='{"text0":"当前分数"}'>Score</dt><dd><span id="score">0</span><span id="gains" aria-hidden="true"></span></dd>
           </div>
-          <div class="stat stat-best"><dt>最高分</dt><dd id="best">0</dd></div>
-          <div class="stat"><dt>移动步数</dt><dd id="moves">0</dd></div>
-          <div class="stat"><dt>最大合成</dt><dd id="peak">—</dd></div>
+          <div class="stat stat-best"><dt data-zh='{"text0":"最高分"}'>Best score</dt><dd id="best">0</dd></div>
+          <div class="stat"><dt data-zh='{"text0":"移动步数"}'>Moves</dt><dd id="moves">0</dd></div>
+          <div class="stat"><dt data-zh='{"text0":"最大合成"}'>Largest merge</dt><dd id="peak">—</dd></div>
         </dl>
       </section>
 
-      <section class="play" aria-label="2048 对局">
+      <section class="play" aria-label="2048 game" data-zh='{"aria-label":"2048 对局"}'>
         <div class="board-toolbar">
-          <div class="sizes" role="group" aria-label="棋盘规格">
+          <div class="sizes" role="group" aria-label="Board size" data-zh='{"aria-label":"棋盘规格"}'>
             <button type="button" data-size="4" aria-pressed="true">4 × 4</button>
             <button type="button" data-size="5" aria-pressed="false">5 × 5</button>
           </div>
-          <span id="storage-status" class="storage-status"><i aria-hidden="true"></i><span>本地自动保存</span></span>
+          <span id="storage-status" class="storage-status"><i aria-hidden="true"></i><span data-zh='{"text0":"本地自动保存"}'>Saved locally</span></span>
         </div>
-        <div id="board" class="board" data-size="4" aria-label="棋盘" role="img">
+        <div id="board" class="board" data-size="4" aria-label="Board" role="img" data-zh='{"aria-label":"棋盘"}'>
           <div id="grid" class="grid" aria-hidden="true">
             <div id="cells" class="cells"></div>
             <div id="tiles" class="tiles"></div>
           </div>
         </div>
         <div class="actions">
-          <button id="undo" class="action secondary" type="button" disabled><span aria-hidden="true">↶</span> 撤销</button>
-          <button id="restart" class="action primary" type="button"><span aria-hidden="true">＋</span> 新的一局</button>
+          <button id="undo" class="action secondary" type="button" disabled data-zh='{"text0":"撤销"}'><span aria-hidden="true">↶</span> Undo</button>
+          <button id="restart" class="action primary" type="button" data-zh='{"text0":"新的一局"}'><span aria-hidden="true">＋</span> New game</button>
         </div>
       </section>
 
       <section class="guide" aria-labelledby="guide-title">
-        <h2 id="guide-title">操作方式</h2>
+        <h2 id="guide-title" data-zh='{"text0":"操作方式"}'>Controls</h2>
         <ul>
-          <li><div class="key-group" aria-hidden="true"><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></div><span>方向键 / WASD 移动</span></li>
-          <li><div class="key-group" aria-hidden="true"><kbd>Z</kbd></div><span>Z / Ctrl+Z 撤销</span></li>
-          <li><div class="key-group" aria-hidden="true"><kbd>↗</kbd></div><span>触屏轻扫 / 触控板双指滑动</span></li>
+          <li><div class="key-group" aria-hidden="true"><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></div><span data-zh='{"text0":"方向键 / WASD 移动"}'>Arrow keys / WASD to move</span></li>
+          <li><div class="key-group" aria-hidden="true"><kbd>Z</kbd></div><span data-zh='{"text0":"Z / Ctrl+Z 撤销"}'>Z / Ctrl+Z to undo</span></li>
+          <li><div class="key-group" aria-hidden="true"><kbd>↗</kbd></div><span data-zh='{"text0":"触屏轻扫 / 触控板双指滑动"}'>Swipe on touchscreens / two-finger swipe on trackpads</span></li>
         </ul>
       </section>
     </main>
 
-    <footer><a href="tests.html">离线规则测试 <span aria-hidden="true">↗</span></a></footer>
+    <footer><a href="tests.html" data-zh='{"text0":"离线规则测试"}'>Offline rule tests <span aria-hidden="true">↗</span></a></footer>
   </div>
 
   <dialog id="outcome" aria-labelledby="outcome-title" aria-describedby="outcome-detail">
@@ -77,9 +88,9 @@
       <h2 id="outcome-title"></h2>
       <p id="outcome-detail"></p>
       <div class="dialog-actions">
-        <button value="continue" class="action primary" id="continue" autofocus>继续无尽挑战</button>
-        <button value="undo" class="action secondary" id="dialog-undo">撤销一步</button>
-        <button value="restart" class="action secondary">重新开始</button>
+        <button value="continue" class="action primary" id="continue" autofocus data-zh='{"text0":"继续无尽挑战"}'>Keep playing</button>
+        <button value="undo" class="action secondary" id="dialog-undo" data-zh='{"text0":"撤销一步"}'>Undo move</button>
+        <button value="restart" class="action secondary" data-zh='{"text0":"重新开始"}'>Restart</button>
       </div>
     </form>
   </dialog>

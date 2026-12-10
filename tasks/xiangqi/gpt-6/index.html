@@ -1,90 +1,101 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#eee8dc">
-  <title>河界 · 中国象棋</title>
+  <title data-zh='{"text0":"河界 · 中国象棋"}'>Riverbound · Xiangqi</title>
   <link rel="stylesheet" href="style.css">
+  <script src="i18n.js" defer></script>
   <script defer src="position.js"></script>
   <script defer src="formats.js"></script>
   <script defer src="rules.js"></script>
   <script defer src="search.js"></script>
   <script defer src="engine-client.js"></script>
   <script defer src="game.js"></script>
+  <style>
+    #language-toggle {
+      min-height: 34px; padding: 5px 9px; border: 1px solid currentColor;
+      border-radius: 6px; background: transparent; color: inherit;
+      cursor: pointer; font: 600 12px/1.2 system-ui, sans-serif; white-space: nowrap;
+    }
+    #language-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+    .has-language-toggle { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  </style>
 </head>
 <body>
   <header class="masthead">
-    <a class="brand" href="index.html"><span class="seal" aria-hidden="true">弈</span> <span>河界 <small>XIANGQI</small></span></a>
-    <div class="mast-tools">
-      <a class="tool" href="tests.html">规则测试</a>
-      <button class="tool" id="theme" type="button" title="切换棋盘风格">宣纸</button>
-      <button class="tool" id="sound" type="button" aria-pressed="false" title="切换声音"><span aria-hidden="true">♪</span> <span id="sound-label">静音</span></button>
+    <a class="brand" href="index.html"><span class="seal" aria-hidden="true">弈</span> <span data-zh='{"text0":"河界"}'>Riverbound <small>XIANGQI</small></span></a>
+    <div class="mast-tools has-language-toggle">
+        <button type="button" id="language-toggle" lang="zh-CN" title="Switch to Simplified Chinese">简体中文</button>
+      <a class="tool" href="tests.html" data-zh='{"text0":"规则测试"}'>Rule tests</a>
+      <button class="tool" id="theme" type="button" title="Switch board theme" data-zh='{"text0":"宣纸","title":"切换棋盘风格"}'>Rice paper</button>
+      <button class="tool" id="sound" type="button" aria-pressed="false" title="Toggle sound" data-zh='{"title":"切换声音"}'><span aria-hidden="true">♪</span> <span id="sound-label" data-zh='{"text0":"静音"}'>Mute</span></button>
     </div>
   </header>
   <main class="page">
-    <div class="page-heading"><h1>中国象棋</h1><span class="page-heading-line" aria-hidden="true"></span></div>
+    <div class="page-heading"><h1 data-zh='{"text0":"中国象棋"}'>Xiangqi</h1><span class="page-heading-line" aria-hidden="true"></span></div>
     <div class="layout">
-      <section class="stage" aria-label="象棋棋盘">
+      <section class="stage" aria-label="Xiangqi board" data-zh='{"aria-label":"象棋棋盘"}'>
         <div class="board-caption">
           <span id="top-player" class="player"></span>
-          <button class="tool flip" id="flip" type="button" title="翻转棋盘视角"><span aria-hidden="true">⇅</span> 翻转</button>
+          <button class="tool flip" id="flip" type="button" title="Flip board perspective" data-zh='{"text0":"翻转","title":"翻转棋盘视角"}'><span aria-hidden="true">⇅</span> Flip board</button>
         </div>
         <div class="board-frame">
-          <div id="board" class="board" aria-label="九路十线象棋盘">
+          <div id="board" class="board" aria-label="Xiangqi board with nine files and ten ranks" data-zh='{"aria-label":"九路十线象棋盘"}'>
             <div id="board-art" aria-hidden="true"></div>
-            <div id="squares" role="group" aria-label="棋盘交叉点，可用方向键移动"></div>
-            <div id="check-banner" class="check-banner" aria-hidden="true" hidden>将军！</div>
+            <div id="squares" role="group" aria-label="Board intersections. Use arrow keys to move." data-zh='{"aria-label":"棋盘交叉点，可用方向键移动"}'></div>
+            <div id="check-banner" class="check-banner" aria-hidden="true" hidden data-zh='{"text0":"将军！"}'>Check!</div>
           </div>
         </div>
-        <div class="board-caption bottom-caption"><span id="bottom-player" class="player"></span><span id="board-note" class="board-note">选中棋子后落子</span></div>
+        <div class="board-caption bottom-caption"><span id="bottom-player" class="player"></span><span id="board-note" class="board-note" data-zh='{"text0":"选中棋子后落子"}'>Select a piece, then choose a destination</span></div>
       </section>
 
       <aside class="side">
         <section class="panel" aria-labelledby="match-title">
-          <div class="panel-head"><h2 id="match-title">对局</h2><button id="new" class="primary" type="button">新局</button></div>
+          <div class="panel-head"><h2 id="match-title" data-zh='{"text0":"对局"}'>Game</h2><button id="new" class="primary" type="button" data-zh='{"text0":"新局"}'>New game</button></div>
           <div class="settings">
-            <label>模式<select id="mode"><option value="pve">人机对战</option><option value="pvp">本地双人</option></select></label>
-            <label id="color-field">执棋<select id="color"><option value="1">执红 · 先手</option><option value="-1">执黑 · 后手</option></select></label>
-            <label id="level-field">难度<select id="level"><option value="novice">入门</option><option value="club" selected>进阶</option><option value="expert">高手</option><option value="master">大师</option></select></label>
+            <label data-zh='{"text0":"模式"}'>Mode<select id="mode"><option value="pve" data-zh='{"text0":"人机对战"}'>Vs. AI</option><option value="pvp" data-zh='{"text0":"本地双人"}'>Local two-player</option></select></label>
+            <label id="color-field" data-zh='{"text0":"执棋"}'>Play as<select id="color"><option value="1" data-zh='{"text0":"执红 · 先手"}'>Red · First</option><option value="-1" data-zh='{"text0":"执黑 · 后手"}'>Black · Second</option></select></label>
+            <label id="level-field" data-zh='{"text0":"难度"}'>Difficulty<select id="level"><option value="novice" data-zh='{"text0":"入门"}'>Beginner</option><option value="club" selected data-zh='{"text0":"进阶"}'>Intermediate</option><option value="expert" data-zh='{"text0":"高手"}'>Expert</option><option value="master" data-zh='{"text0":"大师"}'>Master</option></select></label>
           </div>
           <div class="turn-card">
             <span id="turn-stone" class="mini-stone" aria-hidden="true">帥</span>
-            <div role="status"><strong id="turn">红方行棋</strong><span id="detail">请选择一枚红棋</span></div>
+            <div role="status"><strong id="turn" data-zh='{"text0":"红方行棋"}'>Red to move</strong><span id="detail" data-zh='{"text0":"请选择一枚红棋"}'>Select a red piece</span></div>
             <span id="thinking" class="thinking" aria-hidden="true" hidden></span>
           </div>
           <div class="actions">
-            <button id="undo" type="button"><span aria-hidden="true">↶</span> 悔棋</button>
-            <button id="hint" type="button"><span aria-hidden="true">◎</span> 支招</button>
-            <button id="draw" type="button">求和</button>
-            <button id="resign" type="button">认输</button>
+            <button id="undo" type="button" data-zh='{"text0":"悔棋"}'><span aria-hidden="true">↶</span> Undo</button>
+            <button id="hint" type="button" data-zh='{"text0":"支招"}'><span aria-hidden="true">◎</span> Hint</button>
+            <button id="draw" type="button" data-zh='{"text0":"求和"}'>Offer draw</button>
+            <button id="resign" type="button" data-zh='{"text0":"认输"}'>Resign</button>
           </div>
         </section>
         <section class="panel notation-panel" aria-labelledby="record-title">
-          <div class="panel-head"><h2 id="record-title">棋谱</h2><button id="fen" class="link-button" type="button">FEN 局面</button></div>
-          <div class="record-head" aria-hidden="true"><span>回合</span><span>红方</span><span>黑方</span></div>
-          <div id="records" class="records" role="log" aria-label="对局棋谱"></div>
-          <p id="empty-record" class="empty-record">尚未落子</p>
+          <div class="panel-head"><h2 id="record-title" data-zh='{"text0":"棋谱"}'>Move history</h2><button id="fen" class="link-button" type="button" data-zh='{"text0":"FEN 局面"}'>FEN position</button></div>
+          <div class="record-head" aria-hidden="true"><span data-zh='{"text0":"回合"}'>Turn</span><span data-zh='{"text0":"红方"}'>Red</span><span data-zh='{"text0":"黑方"}'>Black</span></div>
+          <div id="records" class="records" role="log" aria-label="Move list" data-zh='{"aria-label":"对局棋谱"}'></div>
+          <p id="empty-record" class="empty-record" data-zh='{"text0":"尚未落子"}'>No moves yet</p>
         </section>
         <section class="panel stats-panel" id="stats-panel" aria-labelledby="stats-title">
-          <div class="panel-head"><h2 id="stats-title">本机战绩</h2><span class="stat-level" id="stat-level">进阶</span></div>
-          <div class="stats"><span><strong id="wins">0</strong>胜</span><span><strong id="draws">0</strong>和</span><span><strong id="losses">0</strong>负</span></div>
+          <div class="panel-head"><h2 id="stats-title" data-zh='{"text0":"本机战绩"}'>Local record</h2><span class="stat-level" id="stat-level" data-zh='{"text0":"进阶"}'>Intermediate</span></div>
+          <div class="stats"><span data-zh='{"text0":"胜"}'><strong id="wins">0</strong>Win</span><span data-zh='{"text0":"和"}'><strong id="draws">0</strong>Draw</span><span data-zh='{"text0":"负"}'><strong id="losses">0</strong>Loss</span></div>
         </section>
       </aside>
     </div>
   </main>
 
   <dialog id="fen-dialog" aria-labelledby="fen-title">
-    <div class="dialog-head"><h2 id="fen-title">FEN 局面</h2><button class="tool" data-close="fen-dialog" type="button" aria-label="关闭">×</button></div>
-    <label for="fen-text">复制当前局面，或粘贴 FEN 后导入。</label>
+    <div class="dialog-head"><h2 id="fen-title" data-zh='{"text0":"FEN 局面"}'>FEN position</h2><button class="tool" data-close="fen-dialog" type="button" aria-label="Close" data-zh='{"aria-label":"关闭"}'>×</button></div>
+    <label for="fen-text" data-zh='{"text0":"复制当前局面，或粘贴 FEN 后导入。"}'>Copy the current position or paste a FEN string to import it.</label>
     <textarea id="fen-text" rows="4" spellcheck="false" autocomplete="off"></textarea>
     <p id="fen-feedback" role="status" class="feedback"></p>
-    <div class="dialog-actions"><button class="tool" id="copy-fen" type="button">复制当前</button><button class="primary" id="import" type="button">导入局面</button></div>
+    <div class="dialog-actions"><button class="tool" id="copy-fen" type="button" data-zh='{"text0":"复制当前"}'>Copy current FEN</button><button class="primary" id="import" type="button" data-zh='{"text0":"导入局面"}'>Import position</button></div>
   </dialog>
   <dialog id="decision-dialog" aria-labelledby="decision-title">
-    <div class="dialog-head"><h2 id="decision-title"></h2><button class="tool" data-close="decision-dialog" type="button" aria-label="关闭">×</button></div>
+    <div class="dialog-head"><h2 id="decision-title"></h2><button class="tool" data-close="decision-dialog" type="button" aria-label="Close" data-zh='{"aria-label":"关闭"}'>×</button></div>
     <p id="decision-text"></p>
-    <div class="dialog-actions"><button class="tool" data-close="decision-dialog" type="button">取消</button><button class="primary" id="confirm" type="button">确认</button></div>
+    <div class="dialog-actions"><button class="tool" data-close="decision-dialog" type="button" data-zh='{"text0":"取消"}'>Cancel</button><button class="primary" id="confirm" type="button" data-zh='{"text0":"确认"}'>Confirm</button></div>
   </dialog>
 </body>
 </html>

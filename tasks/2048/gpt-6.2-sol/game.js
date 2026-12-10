@@ -1,5 +1,7 @@
 (function () {
   "use strict";
+  const { t } = window.GameLanguage;
+
 
   const rules = globalThis.TileRules;
   const byId = id => document.getElementById(id);
@@ -84,7 +86,7 @@
       // Gameplay and board switching can continue with the in-memory sessions.
     }
     status.toggleAttribute("data-volatile", !savedLocally);
-    status.lastElementChild.textContent = savedLocally ? "本地自动保存" : "仅本次打开时保留";
+    status.lastElementChild.textContent = savedLocally ? t("Saved locally") : t("Saved for this session only");
   }
 
   function showPreferences() {
@@ -92,9 +94,9 @@
     document.documentElement.dataset.theme = theme;
     document.querySelector('meta[name="theme-color"]').content = night ? "#131021" : "#f7f2e9";
     byId("theme").setAttribute("aria-pressed", String(night));
-    byId("theme-label").textContent = night ? "深夜" : "暖色";
+    byId("theme-label").textContent = night ? t("Night") : t("Warm");
     byId("sound").setAttribute("aria-pressed", String(sound));
-    byId("sound-label").textContent = sound ? "音效开" : "音效关";
+    byId("sound-label").textContent = sound ? t("Sound on") : t("Sound off");
   }
 
   function setTileValue(node, value) {
@@ -126,10 +128,15 @@
       node.remove();
       tileNodes.delete(id);
     }
+    describeBoard();
+  }
+
+  function describeBoard() {
+    const { state } = sessions[size];
     const rows = Array.from({ length: size }, (_, row) =>
-      state.board.slice(row * size, (row + 1) * size).map(tile => tile?.value ?? "空").join("、")
+      state.board.slice(row * size, (row + 1) * size).map(tile => tile?.value ?? t("empty")).join(t(", "))
     );
-    board.setAttribute("aria-label", `${size} × ${size} 棋盘。第 ${rows.map((row, i) => `${i + 1} 行 ${row}`).join("；第 ")}`);
+    board.setAttribute("aria-label", t("{0} × {1} board. {2}", size, size, rows.map((row, i) => t("Row {0}: {1}", i + 1, row)).join(t("; "))));
   }
 
   function renderStats() {
@@ -152,10 +159,10 @@
     const dialogUndo = byId("dialog-undo");
     const displayValue = won ? 2048 : Math.max(...state.board.map(tile => tile?.value ?? 0));
     setTileValue(byId("outcome-tile"), displayValue);
-    byId("outcome-title").textContent = won ? "拼出 2048 了！" : "棋盘已无可用移动";
+    byId("outcome-title").textContent = won ? t("You reached 2048!") : t("No moves left");
     byId("outcome-detail").textContent = won
-      ? "这局还能继续。下一站，4096 和 8192+。"
-      : `本局获得 ${state.score} 分，共移动 ${state.moves} 步。`;
+      ? t("Keep going for 4096, 8192, and beyond.")
+      : t("You scored {0} in {1} moves.", state.score, state.moves);
     continueButton.hidden = !won;
     dialogUndo.hidden = won || !history.length;
     if (!outcome.open) outcome.showModal();
@@ -417,4 +424,12 @@
   showPreferences();
   resetView();
   save();
+  document.addEventListener("game-language-change", () => {
+    showPreferences();
+    describeBoard();
+    const status = byId("storage-status");
+    status.lastElementChild.textContent = status.hasAttribute("data-volatile") ?
+      t("Saved for this session only") : t("Saved locally");
+    showOutcome();
+  });
 })();

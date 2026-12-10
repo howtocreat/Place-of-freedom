@@ -1,5 +1,7 @@
 # Shell Circuit
 
+The game starts in English. Select **简体中文** or **English** in the header to switch languages during play.
+
 An original top-down maze tank game built with Canvas 2D for the `tank-trouble` task. Each round generates a connected 7×5 to 11×7 maze with loops and randomly places the tanks in separated cells.
 
 ## Run

@@ -2,10 +2,21 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="refresh" content="0; url=./gpt-6/index.html">
-  <title>Play gomoku</title>
+  <title>Play Fifteen · Gomoku</title>
 </head>
 <body>
-  <a href="./gpt-6/index.html">Play gomoku</a>
+  <a id="play" href="./gpt-6/index.html">Play Fifteen · Gomoku</a>
+  <script>
+    const link = document.getElementById("play");
+    const language = new URLSearchParams(location.search).get("lang");
+    const destination = new URL(link.href);
+    if (language === "en" || language === "zh-CN") destination.searchParams.set("lang", language);
+    if (language === "zh-CN") {
+      document.documentElement.lang = "zh-CN";
+      document.title = link.textContent = "启动 拾伍 · 五子棋";
+    }
+    link.href = destination.href;
+    location.replace(destination.href);
+  </script>
 </body>
 </html>

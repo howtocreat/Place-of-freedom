@@ -1,11 +1,14 @@
 "use strict";
+  const { t, fromSource } = window.GameLanguage;
+
 
 (() => {
   const R = globalThis.XiangqiRules;
   const $ = id => document.getElementById(id);
   const red = R.RED, black = R.BLACK;
-  const sideName = side => side === red ? "红方" : "黑方";
+  const sideName = side => side === red ? t("Red") : t("Black");
   const levels = { novice: "入门", club: "进阶", expert: "高手", master: "大师" };
+  const englishPieceNames = ["General", "Advisor", "Elephant", "Horse", "Chariot", "Cannon", "Soldier"];
   const reasonText = {
     mate: "将死", stalemate: "困毙", perpetual: "长将判负", repetition: "三次重复局面",
     noCapture: "连续 60 回合无吃子", resign: "认输", agreement: "双方同意和棋"
@@ -21,7 +24,7 @@
   let theme = read("theme", "walnut"), muted = Boolean(read("muted", false));
   const stats = read("stats", {});
   let pos, history, played, legal, result, scored, mode, player, level, flipped;
-  let selected = -1, focusSquare = 85, hintMove = -1, notice = "", aiDetail = "";
+  let selected = -1, focusSquare = 85, hintMove = -1, notice = null, aiDetail = null;
   let activeJob = null, aiTimer = null, bannerTimer = null, animation = null, confirmation = null, audioContext;
   const buttons = [], pieceAt = new Int8Array(90);
 
@@ -116,7 +119,7 @@
     }
     if (pos.b[s] * pos.side > 0) selected = selected === s ? -1 : s;
     else selected = -1;
-    notice = "";
+    notice = null;
     render();
   }
 
@@ -142,9 +145,9 @@
 
   function syncPreferences() {
     document.body.dataset.theme = theme;
-    $("theme").textContent = theme === "paper" ? "胡桃木" : "宣纸";
+    $("theme").textContent = theme === "paper" ? t("Walnut") : t("Rice paper");
     $("sound").setAttribute("aria-pressed", String(muted));
-    $("sound-label").textContent = muted ? "开声" : "静音";
+    $("sound-label").textContent = muted ? t("Unmute") : t("Mute");
   }
 
   function synth(kind) {
@@ -184,10 +187,18 @@
       seat.replaceChildren(document.createTextNode(sideName(side)));
       if (mode === "pve") {
         const role = document.createElement("small");
-        role.textContent = side === player ? "你" : levels[level] + " AI";
+        role.textContent = side === player ? t("You") : fromSource(levels[level]) + " AI";
         seat.append(role);
       }
     }
+  }
+
+  function coordinate(square) {
+    return "abcdefghi"[R.x[square]] + (9 - R.y[square]);
+  }
+
+  function coordinateMove(move) {
+    return coordinate(R.from(move)) + "–" + coordinate(R.to(move));
   }
 
   function renderRecord() {
@@ -207,7 +218,7 @@
         log.append(row);
       }
       const cell = row.children[entry.side === red ? 1 : 2];
-      cell.textContent = entry.note;
+      cell.textContent = window.GameLanguage.locale === "en" ? coordinateMove(entry.move) : entry.note;
       if (entry.side === red) cell.classList.add("red-move");
       if (index === played.length - 1) cell.classList.add("latest");
     });
@@ -232,8 +243,11 @@
       if (lastMove !== undefined && (R.from(lastMove) === s || R.to(lastMove) === s)) button.classList.add("last");
       if (hintMove >= 0 && (R.from(hintMove) === s || R.to(hintMove) === s)) button.classList.add("hint");
       if (s === checkedSquare) button.classList.add("checked");
-      const name = piece ? sideName(Math.sign(piece)) + R.GLYPHS[R.sideIndex(Math.sign(piece))][Math.abs(piece) - 1] : "空点";
-      const label = name + "，" + "abcdefghi"[R.x[s]] + (9 - R.y[s]) + (targets.has(s) ? "，可落子" : "");
+      const english = window.GameLanguage.locale === "en";
+      const type = Math.abs(piece) - 1;
+      const name = !piece ? t("Empty intersection") : english ?
+        sideName(Math.sign(piece)) + " " + englishPieceNames[type] : sideName(Math.sign(piece))[0] + R.GLYPHS[R.sideIndex(Math.sign(piece))][type];
+      const label = name + (english ? ", " : "，") + coordinate(s) + (targets.has(s) ? t(", legal destination") : "");
       button.setAttribute("aria-label", label);
       button.setAttribute("aria-pressed", String(s === selected));
     }
@@ -242,11 +256,11 @@
     const stoneSide = result?.winner || pos.side;
     $("turn-stone").textContent = stoneSide === red ? "帥" : "將";
     $("turn-stone").classList.toggle("black", stoneSide === black);
-    $("turn").textContent = result ? (result.winner ? sideName(result.winner) + "胜" : "和棋") :
-      sideName(pos.side) + (checked ? "被将军" : "行棋");
-    const detail = result ? reasonText[result.reason] :
-      notice || (aiTurn ? levels[level] + " AI 正在思考" : activeJob ? "正在计算支招" :
-        checked ? "请先应将" : aiDetail || "选择一枚" + sideName(pos.side)[0] + "棋");
+    $("turn").textContent = result ? (result.winner ? sideName(result.winner) + t(" wins") : t("Draw")) :
+      sideName(pos.side) + (checked ? t(" in check") : t(" to move"));
+    const detail = result ? fromSource(reasonText[result.reason]) :
+      notice?.() || (aiTurn ? fromSource(levels[level]) + t(" AI is thinking") : activeJob ? t("Finding a hint") :
+        checked ? t("Respond to the check") : aiDetail?.() || t("Select a {0} piece", window.GameLanguage.locale === "en" ? sideName(pos.side) : sideName(pos.side)[0]));
     if ($("detail").textContent !== detail) $("detail").textContent = detail;
     $("thinking").hidden = Boolean(result) || (!aiTurn && !activeJob);
     $("hint").disabled = Boolean(result || aiTurn || activeJob);
@@ -256,9 +270,9 @@
     $("color-field").hidden = mode === "pvp";
     $("level-field").hidden = mode === "pvp";
     $("stats-panel").hidden = mode === "pvp";
-    $("board-note").textContent = selected >= 0 ? "标记处可落子" : "选中棋子后落子";
+    $("board-note").textContent = selected >= 0 ? t("Play on a marked intersection") : t("Select a piece, then choose a destination");
     const counts = stats[level] || {};
-    $("stat-level").textContent = levels[level];
+    $("stat-level").textContent = fromSource(levels[level]);
     for (const key of ["wins", "draws", "losses"]) $(key).textContent = counts[key] || 0;
   }
 
@@ -320,7 +334,7 @@
     result = R.outcome(pos, history, legal);
     selected = -1;
     hintMove = -1;
-    notice = "";
+    notice = null;
     tally();
     renderRecord();
     render();
@@ -340,26 +354,27 @@
     const request = { fen: R.toFEN(pos), history, level: isHint ? "expert" : level, book: !isHint };
     const job = requestXiangqiMove(request, { forceSlice });
     activeJob = job;
-    notice = "";
+    notice = null;
     render();
     job.promise.then(answer => {
       if (job !== activeJob) return;
       activeJob = null;
       if (!answer || !legal.includes(answer.move)) { render(); return; }
-      const elapsed = answer.ms < 10 ? "即时" : answer.ms + " 毫秒";
+      const elapsed = () => answer.ms < 10 ? t("instant") : answer.ms + t(" ms");
       if (isHint) {
         hintMove = answer.move;
-        notice = "建议 " + R.notation(pos, answer.move);
+        const note = R.notation(pos, answer.move);
+        notice = () => t("Suggested move: ") + (window.GameLanguage.locale === "en" ? coordinateMove(answer.move) : note);
         render();
         return;
       }
-      aiDetail = answer.book ? "开局 · " + answer.book : "AI 上一步 · 深度 " + answer.depth + " · " + elapsed;
+      aiDetail = () => answer.book ? t("Opening · ") + fromSource(answer.book) : t("Last AI move · Depth ") + answer.depth + " · " + elapsed();
       play(answer.move);
     }).catch(() => {
       if (job !== activeJob) return;
       activeJob = null;
       if (!isHint && legal.length) { play(legal[0]); return; }
-      notice = "暂时无法计算支招";
+      notice = () => t("The hint search did not finish");
       render();
     });
   }
@@ -374,8 +389,8 @@
     flipped = mode === "pve" && player === black;
     selected = -1;
     hintMove = -1;
-    notice = "";
-    aiDetail = "";
+    notice = null;
+    aiDetail = null;
     pos = next;
     history = [R.mark(pos)];
     played = [];
@@ -410,8 +425,8 @@
     legal = R.legalMoves(pos);
     selected = -1;
     hintMove = -1;
-    notice = "已退回 " + count + " 步";
-    aiDetail = "";
+    notice = () => t("Undid ") + count + t(" moves");
+    aiDetail = null;
     renderRecord();
     render();
     scheduleAI();
@@ -436,14 +451,14 @@
 
   function offerDraw() {
     if (mode === "pvp") {
-      decision("求和", sideName(-pos.side) + "，是否接受对方提出的和棋？", () => complete(0, "agreement"));
+      decision(t("Offer draw"), sideName(-pos.side) + t(", do you accept the draw offer?"), () => complete(0, "agreement"));
       return;
     }
     const difference = globalThis.XiangqiSearch.evaluate(pos, true);
     if ((played.length >= 24 && Math.abs(difference) <= 80) || (pos.half >= 90 && Math.abs(difference) <= 175)) {
       complete(0, "agreement");
     } else {
-      notice = "AI 未接受求和";
+      notice = () => t("The AI declined the draw offer");
       render();
     }
   }
@@ -460,7 +475,7 @@
   $("draw").addEventListener("click", offerDraw);
   $("resign").addEventListener("click", () => {
     const side = mode === "pve" ? player : pos.side;
-    decision("认输", sideName(side) + "确认认输？", () => complete(-side, "resign"));
+    decision(t("Resign"), t("Confirm resignation for {0}?", sideName(side)), () => complete(-side, "resign"));
   });
   $("confirm").addEventListener("click", () => { $("decision-dialog").close(); confirmation?.(); });
   document.querySelectorAll("[data-close]").forEach(button => button.addEventListener("click", () => $(button.dataset.close).close()));
@@ -476,17 +491,22 @@
     try {
       if (navigator.clipboard) await navigator.clipboard.writeText(field.value);
       else if (!document.execCommand("copy")) throw new Error();
-      $("fen-feedback").textContent = "已复制";
-    } catch { $("fen-feedback").textContent = "已选中 FEN，请使用系统复制快捷键"; }
+      $("fen-feedback").textContent = t("Copied");
+    } catch { $("fen-feedback").textContent = t("FEN selected. Use your system's Copy shortcut."); }
   });
   $("import").addEventListener("click", () => {
     try {
       const next = R.parseFEN($("fen-text").value);
-      if (R.kingsFace(next)) throw new Error("局面中将帅照面，请在两将之间安置棋子或调整位置。");
-      if (R.inCheck(next, -next.side)) throw new Error("非行棋方正被将军，请核对 FEN 的行棋方。");
+      if (R.kingsFace(next)) throw new Error(t("The generals face each other. Place a piece between them or change the position."));
+      if (R.inCheck(next, -next.side)) throw new Error(t("The side that is not to move is in check. Check the active side in the FEN."));
       $("fen-dialog").close();
       reset(next);
-    } catch (error) { $("fen-feedback").textContent = error.message; }
+    } catch (error) { $("fen-feedback").textContent = fromSource(error.message); }
   });
   reset();
+  document.addEventListener("game-language-change", () => {
+    syncPreferences();
+    renderRecord();
+    render();
+  });
 })();

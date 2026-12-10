@@ -1,5 +1,7 @@
 (function () {
   "use strict";
+  const { t, fromSource } = window.GameLanguage;
+
 
   const rules = globalThis.BreakoutRules;
   const { levels } = globalThis.BreakoutLevels;
@@ -69,7 +71,7 @@
     const button = document.createElement("button");
     button.type = "button";
     button.className = "level";
-    button.innerHTML = `<span class="number">${digits(index + 1)}</span><span>${level.name}</span><small aria-hidden="true">${level.label}</small>`;
+    button.innerHTML = `<span class="number">${digits(index + 1)}</span><span>${fromSource(level.name)}</span><small aria-hidden="true">${t(level.label)}</small>`;
     button.addEventListener("click", () => {
       state = rules.createGame(index);
       paused = false;
@@ -84,8 +86,8 @@
     const tile = document.createElement("div");
     tile.className = "power";
     tile.style.setProperty("--power", power.color);
-    tile.title = power.title;
-    tile.innerHTML = `<i aria-hidden="true">${power.icon}</i><span>${power.name}</span>`;
+    tile.title = fromSource(power.title);
+    tile.innerHTML = `<i aria-hidden="true">${power.icon}</i><span>${t(power.name)}</span>`;
     $("powers").append(tile);
     powerTiles.set(key, tile);
   }
@@ -97,25 +99,25 @@
 
   function updateSoundButton() {
     buttons.sound.setAttribute("aria-pressed", String(record.muted));
-    buttons.sound.querySelector("b").textContent = record.muted ? "音效已静音" : "音效开启";
+    buttons.sound.querySelector("b").textContent = record.muted ? t("Sound off") : t("Sound on");
   }
 
   function updateHud() {
     setText("score", String(state.score).padStart(6, "0"));
     setText("best", String(record.score).padStart(6, "0"));
     setText("lives", Array(state.lives).fill("◆").join(" ") || "—");
-    if ($("lives").getAttribute("aria-label") !== `${state.lives} 条命`) {
-      $("lives").setAttribute("aria-label", `${state.lives} 条命`);
+    if ($("lives").getAttribute("aria-label") !== t("Lives: {0}", state.lives)) {
+      $("lives").setAttribute("aria-label", t("Lives: {0}", state.lives));
     }
-    setText("stage-tag", `关卡 ${digits(state.level + 1)}`);
-    setText("brick-count", `砖块 ${state.remaining} / ${state.total}`);
-    setText("round", `第 ${state.round} 周目`);
+    setText("stage-tag", t("Stage {0}", digits(state.level + 1)));
+    setText("brick-count", t("Bricks {0} / {1}", state.remaining, state.total));
+    setText("round", t("Loop {0}", state.round));
     const clearedStage = (record.stage - 1) % levels.length;
-    const recordLabel = record.stage ? `第 ${Math.floor((record.stage - 1) / levels.length) + 1} 周目 · ${digits(clearedStage + 1)}` : "—";
+    const recordLabel = record.stage ? t("Loop {0} · {1}", Math.floor((record.stage - 1) / levels.length) + 1, digits(clearedStage + 1)) : "—";
     const recordValue = $("record").querySelector("strong");
     if (recordValue.textContent !== recordLabel) recordValue.textContent = recordLabel;
     $("combo").hidden = state.combo < 2;
-    setText("combo", `${state.combo} 连击 · ×${rules.multiplier(state.combo)}`);
+    setText("combo", t("{0} hits · ×{1}", state.combo, rules.multiplier(state.combo)));
     for (const [index, button] of levelButtons.entries()) {
       const current = String(index === state.level);
       if (button.getAttribute("aria-current") !== current) button.setAttribute("aria-current", current);
@@ -124,16 +126,16 @@
     for (const [key, tile] of powerTiles) {
       const time = state.effects[key];
       tile.classList.toggle("active", time > 0);
-      if (time > 0) activeEffects.push(`${POWERUPS[key].title} ${Math.ceil(time)} 秒`);
+      if (time > 0) activeEffects.push(t("{0} {1}s", fromSource(POWERUPS[key].title), Math.ceil(time)));
     }
     const aiming = state.balls.some(ball => ball.attached && ball.magnetic);
-    setText("power-status", aiming ? "磁力吸附 · 点击或按空格发球" :
-      activeEffects.join(" · ") || (notice ? notice.text : "用挡板接住掉落胶囊"));
+    setText("power-status", aiming ? t("Ball held by magnet · Click or press Space to launch") :
+      activeEffects.join(" · ") || (notice ? notice.format() : t("Catch falling capsules with the paddle")));
 
     const phase = paused ? "paused" : state.phase;
     buttons.pause.disabled = phase === "cleared" || phase === "over";
     const pauseLabel = buttons.pause.querySelector("b");
-    const pauseText = paused ? "继续" : "暂停";
+    const pauseText = paused ? t("Resume") : t("Pause");
     if (pauseLabel.textContent !== pauseText) pauseLabel.textContent = pauseText;
     $("overlay").hidden = phase === "playing";
     const overlayKey = `${phase}/${state.level}/${state.round}/${state.lives}`;
@@ -141,12 +143,12 @@
     lastOverlay = overlayKey;
     const nextRound = state.level === levels.length - 1;
     const content = {
-      serve: [levels[state.level].name, "发球", state.lives < 3 ? `剩余 ${state.lives} 条命` : ""],
-      paused: ["已暂停", "继续游戏", ""],
-      cleared: ["关卡清除", nextRound ? "进入加速周目" : "下一关", ""],
-      over: ["游戏结束", "重试本关", `分数 ${state.score.toLocaleString("zh-CN")}`],
+      serve: [fromSource(levels[state.level].name), t("Launch"), state.lives < 3 ? t("Lives left: {0}", state.lives) : ""],
+      paused: [t("Paused"), t("Resume"), ""],
+      cleared: [t("Stage cleared"), nextRound ? t("Start faster loop") : t("Next stage"), ""],
+      over: [t("Game over"), t("Retry stage"), t("Score {0}", state.score.toLocaleString(window.GameLanguage.locale))],
     }[phase];
-    setText("overlay-note", content[2] || `第 ${state.round} 周目 · 关卡 ${digits(state.level + 1)}`);
+    setText("overlay-note", content[2] || t("Loop {0} · Stage {1}", state.round, digits(state.level + 1)));
     setText("overlay-title", content[0]);
     buttons.action.firstChild.textContent = `${content[1]} `;
   }
@@ -193,9 +195,9 @@
       if (event.type === "metal") addSparks(event, 5, "#babde7");
       if (event.type === "paddle") {
         addSparks(event, 5, "#edfc9d");
-        if (event.magnetic) notice = { text: "已吸附", time: 2 };
+        if (event.magnetic) notice = { format: () => t("Ball caught"), time: 2 };
       }
-      if (event.type === "pickup") notice = { text: `已拾取 ${POWERUPS[event.key].name}`, time: 2.2 };
+      if (event.type === "pickup") notice = { format: () => t("Picked up {0}", t(POWERUPS[event.key].name)), time: 2.2 };
       if (event.type === "clear") {
         const cleared = (state.round - 1) * levels.length + state.level + 1;
         record.stage = Math.max(cleared, record.stage);
@@ -414,7 +416,7 @@
     ctx.fillStyle = color;
     ctx.font = "bold 9.5px Segoe UI, sans-serif";
     ctx.textAlign = "left";
-    ctx.fillText(name, x - 17, y, 49);
+    ctx.fillText(t(name), x - 17, y, 49);
   }
 
   function render() {
@@ -568,4 +570,17 @@
   updateSoundButton();
   updateHud();
   requestAnimationFrame(frame);
+  document.addEventListener("game-language-change", () => {
+    lastOverlay = "";
+    for (const [index, button] of levelButtons.entries()) {
+      button.children[1].textContent = fromSource(levels[index].name);
+      button.lastElementChild.textContent = t(levels[index].label);
+    }
+    for (const [key, tile] of powerTiles) {
+      tile.title = fromSource(POWERUPS[key].title);
+      tile.lastElementChild.textContent = t(POWERUPS[key].name);
+    }
+    updateSoundButton();
+    updateHud();
+  });
 })();

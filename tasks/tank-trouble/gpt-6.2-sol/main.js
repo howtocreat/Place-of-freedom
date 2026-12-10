@@ -1,5 +1,7 @@
 (() => {
   "use strict";
+  const { t } = window.GameLanguage;
+
   const { AI, Audio, Combat, Maze, Rules, View } = globalThis.ShellCircuit;
   const byId = id => document.getElementById(id);
   const PRESETS = { solo: ["human", "ai", "off"], duel: ["human", "human", "off"], trio: ["human", "human", "human"] };
@@ -38,8 +40,8 @@
   function controlsMarkup(slots) {
     return slots.filter(slot => slot.kind === "human").map(slot => {
       const [drive, fire] = bindings(slot, slots).label;
-      return `<div class="control-line"><i class="chip ${CHIPS[slot.id]}"></i>P${slot.id + 1} <kbd>${drive}</kbd><kbd>${fire}</kbd></div>`;
-    }).join("") || '<div class="control-line">AI-only match</div>';
+      return `<div class="control-line"><i class="chip ${CHIPS[slot.id]}"></i>P${slot.id + 1} <kbd>${drive}</kbd><kbd>${t(fire)}</kbd></div>`;
+    }).join("") || `<div class="control-line">${t("AI-only match")}</div>`;
   }
 
   function makePreview(slots) {
@@ -91,7 +93,7 @@
     byId("lobby").hidden = true;
     byId("scoreboard").hidden = false;
     byId("match-tools").hidden = false;
-    byId("score-format").textContent = MODE_NAMES[match.goal];
+    byId("score-format").textContent = t(MODE_NAMES[match.goal]);
     byId("keys").innerHTML = controlsMarkup(match.slots);
     byId("overlay-keys").innerHTML = controlsMarkup(match.slots);
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
@@ -140,13 +142,13 @@
     const phase = state.round.phase;
     const winner = state.round.winner;
     const stage = {
-      ready: `Round ${state.number} · Get ready`,
-      live: `Round ${state.number} · Live`,
-      aftermath: `Round ${state.number} · Aftermath`,
-      result: winner === null ? "Draw" : `P${winner + 1} wins ${state.round.matchOver ? "the match" : "the round"}`,
-      preview: "Arena preview"
+      ready: t("Round {0} · Get ready", state.number),
+      live: t("Round {0} · Live", state.number),
+      aftermath: t("Round {0} · Aftermath", state.number),
+      result: winner === null ? t("Draw") : t("P{0} wins {1}", winner + 1, state.round.matchOver ? t("the match") : t("the round")),
+      preview: t("Arena preview")
     };
-    const label = paused ? "Paused" : stage[phase];
+    const label = paused ? t("Paused") : stage[phase];
     const seconds = phase === "ready" || phase === "aftermath" ? Math.max(0.1, state.round.deadline - state.time) : 0;
     const countdown = phase === "ready" ? Math.ceil(seconds) : seconds.toFixed(1);
     const ammo = state.tanks.map(tank => Rules.CAPACITY - Rules.shellCount(state.projectiles, tank.id));
@@ -156,24 +158,24 @@
     if (signature === hud) return;
     hud = signature;
     if (byId("arena-status").textContent !== label) byId("arena-status").textContent = label;
-    byId("arena-size").textContent = `${state.maze.cols} × ${state.maze.rows} CELLS`;
+    byId("arena-size").textContent = t("{0} × {1} CELLS", state.maze.cols, state.maze.rows);
     byId("banner").hidden = paused || !!state.round.matchOver || !["ready", "aftermath", "result"].includes(phase);
-    byId("banner-title").textContent = phase === "ready" ? "Get ready" : phase === "aftermath" ? "Aftermath" : label;
-    byId("banner-detail").textContent = phase === "result" ? "Next round soon" :
-      phase === "aftermath" ? `${countdown}s remaining` : countdown;
+    byId("banner-title").textContent = phase === "ready" ? t("Get ready") : phase === "aftermath" ? t("Aftermath") : label;
+    byId("banner-detail").textContent = phase === "result" ? t("Next round soon") :
+      phase === "aftermath" ? t("{0}s remaining", countdown) : countdown;
     byId("overlay").hidden = !paused && !state.round.matchOver;
-    byId("overlay-title").textContent = paused ? "Paused" : label;
-    byId("overlay-detail").textContent = paused ? "The round clock is stopped." : "Start another match or change the drivers.";
+    byId("overlay-title").textContent = paused ? t("Paused") : label;
+    byId("overlay-detail").textContent = paused ? t("The round clock is stopped.") : t("Start another match or change the drivers.");
     byId("overlay-keys").hidden = !paused;
-    byId("resume").textContent = paused ? "Resume" : "Play again";
+    byId("resume").textContent = paused ? t("Resume") : t("Play again");
     if (!match) return;
     const scores = state.tanks.map((tank, i) => {
       const pips = Array.from({ length: Rules.CAPACITY }, (_, j) =>
         `<i class="pip ${j < ammo[i] ? "ready" : ""}"></i>`).join("");
-      const equipment = weapons[i] ? Combat.WEAPONS[weapons[i]].name : "Shells";
-      const caption = !tank.alive ? "Out" : tank.kind === "ai" ? `AI · ${tank.skill}` : "Player";
+      const equipment = weapons[i] ? t(Combat.WEAPONS[weapons[i]].name) : t("Shells");
+      const caption = !tank.alive ? t("Out") : tank.kind === "ai" ? t("AI · {0}", t(tank.skill)) : t("Player");
       return `<div class="score-row ${tank.alive ? "" : "out"}"><div class="score-top"><span class="score-name"><i class="chip ${CHIPS[tank.id]}"></i>P${tank.id + 1} · ${caption}</span>
-        <strong>${state.scores[tank.id]}</strong></div><div class="ammo"><span>${equipment}</span><span class="pips" role="img" aria-label="${ammo[i]} of 5 shells available">${pips}</span></div></div>`;
+        <strong>${state.scores[tank.id]}</strong></div><div class="ammo"><span>${equipment}</span><span class="pips" role="img" aria-label="${t("{0} of 5 shells available", ammo[i])}">${pips}</span></div></div>`;
     }).join("");
     if (byId("scores").innerHTML !== scores) byId("scores").innerHTML = scores;
   }
@@ -210,17 +212,22 @@
   byId("pause").addEventListener("click", togglePause);
   byId("restart").addEventListener("click", startMatch);
   byId("resume").addEventListener("click", () => paused ? togglePause() : startMatch());
+  function updatePreferenceLabels() {
+    byId("theme").lastChild.textContent = view.dark ? t(" Classic theme") : t(" Tactical theme");
+    byId("sound").lastChild.textContent = audio.muted ? t(" Sound off") : t(" Sound on");
+  }
+
   byId("theme").addEventListener("click", () => {
     view.dark = !view.dark;
     document.documentElement.dataset.theme = view.dark ? "dark" : "light";
     byId("theme").setAttribute("aria-pressed", view.dark);
-    byId("theme").lastChild.textContent = view.dark ? " Classic theme" : " Tactical theme";
+    updatePreferenceLabels();
   });
   byId("sound").addEventListener("click", () => {
     audio.unlock();
     audio.setMuted(!audio.muted);
     byId("sound").setAttribute("aria-pressed", audio.muted);
-    byId("sound").lastChild.textContent = audio.muted ? " Sound off" : " Sound on";
+    updatePreferenceLabels();
   });
   for (const canvas of document.querySelectorAll("[data-icon]")) {
     View.weaponIcon(canvas.getContext("2d"), canvas.dataset.icon, 11, 11, 1);
@@ -251,4 +258,13 @@
   updateSetup();
   updateHud();
   requestAnimationFrame(frame);
+  document.addEventListener("game-language-change", () => {
+    updatePreferenceLabels();
+    const controls = controlsMarkup(match?.slots ?? options());
+    byId("keys").innerHTML = controls;
+    byId("overlay-keys").innerHTML = controls;
+    if (match) byId("score-format").textContent = t(MODE_NAMES[match.goal]);
+    hud = "";
+    updateHud();
+  });
 })();

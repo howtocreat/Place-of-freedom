@@ -1,6 +1,7 @@
 'use strict';
 
 (() => {
+  const { t, fromSource } = window.GameLanguage;
   const core = ChessCore;
   const engine = createChessEngine(core, createChessBook(core));
   const pieces = ChessPieces;
@@ -12,7 +13,8 @@
     mate: '将杀', stalemate: '逼和', repetition: '三次重复', fifty: '五十回合规则',
     material: '子力不足', resign: '认输', agreed: '双方同意'
   };
-  const sideName = side => side === core.WHITE ? '白方' : '黑方';
+  const sideName = side => t(side === core.WHITE ? "White" : "Black");
+  const pieceName = piece => piece ? t("{0} {1}", sideName(Math.sign(piece)), fromSource(pieces.names[Math.abs(piece)])) : fromSource(pieces.names[0]);
   const weights = [0, 1, 3, 3, 5, 9, 0];
   const storeKey = 'place-of-freedom-chess-gpt-6-v1';
   let scores = Object.fromEntries(Object.keys(levels).map(level => [level, [0, 0, 0]]));
@@ -43,8 +45,10 @@
   const isHumanTurn = () => mode === 'local' || p.side === human;
   const mayMove = () => !end && isHumanTurn() && !dialog.open;
 
-  function announce(message = '') {
-    $('announcement').textContent = message;
+  let currentAnnouncement = () => "";
+  function announce(format = () => "") {
+    currentAnnouncement = format;
+    $('announcement').textContent = format();
   }
 
   function updateScores() {
@@ -53,7 +57,7 @@
     for (const [difficulty, name] of Object.entries(levels)) {
       const row = document.createElement('div');
       row.className = 'score-row';
-      for (const value of [name, ...scores[difficulty]]) {
+      for (const value of [fromSource(name), ...scores[difficulty]]) {
         const col = document.createElement('span');
         col.textContent = value;
         row.append(col);
@@ -101,7 +105,7 @@
           + (rank === 7 ? '<span aria-hidden="true" class="coord file">' + name[0] + '</span>' : '');
       }
       cell.dataset.square = name;
-      cell.setAttribute('aria-label', name + ' ' + pieces.label(piece) + (destinations.has(sq) ? '，合法落点' : ''));
+      cell.setAttribute('aria-label', name + ' ' + pieceName(piece) + (destinations.has(sq) ? t(", legal destination") : ''));
       cell.setAttribute('aria-pressed', String(selected === sq));
     });
   }
@@ -113,14 +117,14 @@
       const player = $(id);
       const taken = records.filter(entry => entry.side === side && entry.victim)
         .map(entry => entry.victim).sort((a, b) => Math.abs(b) - Math.abs(a));
-      const label = mode === 'ai' ? (side === human ? '玩家' : 'AI · ' + levels[level]) : (side === core.WHITE ? '玩家 1' : '玩家 2');
+      const label = mode === 'ai' ? (side === human ? t("You") : 'AI · ' + fromSource(levels[level])) : (side === core.WHITE ? t("Player 1") : t("Player 2"));
       player.classList.toggle('active', !end && p.side === side);
       player.innerHTML = '<div class="player-icon">' + pieces.svg(side * core.KING) + '</div>'
         + '<div class="player-info"><strong>' + sideName(side) + '</strong><small>' + label + '</small></div>'
-        + '<div class="captured" aria-label="' + sideName(side) + '吃掉的棋子：'
-        + (taken.length ? taken.map(pieces.label).join('、') : '无') + '">'
+        + '<div class="captured" aria-label="' + sideName(side) + t(" captures: ")
+        + (taken.length ? taken.map(pieceName).join(t(", ")) : t("None")) + '">'
         + taken.map(pieces.svg).join('')
-        + (material * side > 0 ? '<span class="material" title="净子力领先">+' + material * side + '</span>' : '') + '</div>';
+        + (material * side > 0 ? t("<span class=\"material\" title=\"Material advantage\">+") + material * side + '</span>' : '') + '</div>';
     }
   }
 
@@ -145,18 +149,18 @@
     }
     list.scrollTop = list.scrollHeight;
     $('empty-moves').hidden = records.length > 0;
-    $('move-count').textContent = records.length + ' 手';
+    $('move-count').textContent = records.length + t(" moves");
   }
 
   function renderEval() {
     const cp = engine.evaluate(p);
     let advantage = Math.max(3, Math.min(97, 50 + 50 * Math.tanh(cp / 445)));
     let label = cp === 0 ? '0.0' : (cp / 100).toFixed(1);
-    let description = '白方静态优势 ' + label + ' 兵';
+    let description = t("White's static advantage: ") + label + t(" pawns");
     if (end) {
       advantage = end.winner === core.WHITE ? 100 : end.winner === core.BLACK ? 0 : 50;
       label = end.winner ? (end.winner === core.WHITE ? '1–0' : '0–1') : '½–½';
-      description = '结果 ' + label;
+      description = t("Result: ") + label;
     }
     $('evaluation').hidden = !$('eval-toggle').checked;
     $('evaluation').classList.toggle('flipped', flipped);
@@ -175,13 +179,13 @@
   function renderControls() {
     const status = $('status');
     const check = core.checked(p);
-    let message = sideName(p.side) + '行棋' + (check ? ' · 将军' : '');
-    if (jobKind === 'move') message = 'AI 思考中' + (depth ? ' · 深度 ' + depth : '') + (check ? ' · 将军' : '');
-    if (end) message = (end.winner ? sideName(end.winner) + '获胜' : '和棋') + ' · ' + reasons[end.reason];
+    let message = sideName(p.side) + t(" to move") + (check ? t(" · Check") : '');
+    if (jobKind === 'move') message = t("AI is thinking") + (depth ? t(" · Depth ") + depth : '') + (check ? t(" · Check") : '');
+    if (end) message = (end.winner ? sideName(end.winner) + t(" wins") : t("Draw")) + ' · ' + fromSource(reasons[end.reason]);
     status.querySelector('span').textContent = message;
     status.classList.toggle('thinking', jobKind === 'move');
     status.classList.toggle('alert', check && !end);
-    $('game-type').textContent = mode === 'ai' ? '人机 · ' + levels[level] : '本地双人';
+    $('game-type').textContent = mode === 'ai' ? t("Vs. AI · ") + fromSource(levels[level]) : t("Local two-player");
     $('undo').disabled = !undoCount();
     $('hint').disabled = !mayMove() || jobKind === 'hint';
     $('draw').disabled = Boolean(end) || !isHumanTurn();
@@ -250,7 +254,7 @@
     depth = 0;
     jobKind = kind;
     const isHint = kind === 'hint';
-    if (isHint) announce('正在寻找支招…');
+    if (isHint) announce(() => t("Finding a hint…"));
     renderControls();
     startTimer = setTimeout(async () => {
       const next = createSearchJob(core, engine, p, isHint ? { level: 'expert', book: false } : { level }, progress => {
@@ -271,21 +275,21 @@
         $('status').dataset.transport = response.transport;
         if (isHint) {
           suggestion = result.move;
-          announce('建议 ' + core.san(p, suggestion, moves) + ' · 深度 ' + result.depth);
+          announce(() => t("Suggested move: ") + core.san(p, suggestion, moves) + t(" · Depth ") + result.depth);
           renderBoard();
           renderControls();
         } else {
-          botNote = result.label || ('深度 ' + result.depth + ' · ' + (result.elapsed / 1000).toFixed(2) + ' 秒');
+          botNote = () => result.label ? fromSource(result.label) : t("Depth {0} · {1}s", result.depth, (result.elapsed / 1000).toFixed(2));
           play(result.move);
         }
       } catch {
         if (job !== next) return;
         cancelSearch();
         if (!isHint && moves.length) {
-          botNote = '搜索出错，已落下合法着法。';
+          botNote = () => t("Search failed. A legal move was played.");
           play(moves[0]);
         } else {
-          announce('本次支招未完成。');
+          announce(() => t("The hint search did not finish."));
           renderControls();
         }
       }
@@ -311,7 +315,7 @@
     end = core.outcome(p, moves);
     recordEnd();
     sound(move);
-    announce(botNote || '');
+    announce(botNote || undefined);
     botNote = '';
     refreshPosition();
     nextTurn();
@@ -376,13 +380,13 @@
       play(choices[0]);
       return true;
     }
-    const panel = openDialog('选择升变棋子', '到达 ' + core.name(target) + ' 的兵将升变。');
+    const panel = openDialog(t("Choose a promotion piece"), t("The pawn on ") + core.name(target) + t(" will be promoted."));
     for (const type of [core.QUEEN, core.ROOK, core.BISHOP, core.KNIGHT]) {
       const move = choices.find(option => core.promotion(option) === type);
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'action promotion';
-      button.innerHTML = pieces.svg(p.side * type) + '<span>' + pieces.names[type] + '</span>';
+      button.innerHTML = pieces.svg(p.side * type) + '<span>' + fromSource(pieces.names[type]) + '</span>';
       button.addEventListener('click', () => { dialog.close(); play(move); });
       panel.append(button);
     }
@@ -514,7 +518,7 @@
     moves = core.legal(p);
     end = core.outcome(p, moves);
     refreshPosition();
-    announce('已撤回 ' + count + ' 手。');
+    announce(() => t("Undid ") + count + t(" moves."));
     nextTurn();
   });
   $('hint').addEventListener('click', () => { if (mayMove()) startSearch('hint'); });
@@ -522,23 +526,27 @@
   $('resign').addEventListener('click', () => {
     unlockAudio();
     const resigning = mode === 'ai' ? human : p.side;
-    confirm('确认认输', sideName(resigning) + '认输后，对方获胜。', '认输', () => finish('resign', -resigning));
+    confirm(t("Confirm resignation"), sideName(resigning) + t(" resigns and the opponent wins."), t("Resign"), () => finish('resign', -resigning));
   });
   $('draw').addEventListener('click', () => {
     unlockAudio();
     if (mode === 'local') {
-      confirm('提议和棋', sideName(-p.side) + '可以接受和棋或取消提议。', '接受和棋', () => finish('agreed', 0));
+      confirm(t("Offer a draw"), sideName(-p.side) + t(" can accept the draw or cancel the offer."), t("Accept draw"), () => finish('agreed', 0));
     } else {
       const aiValue = -human * engine.evaluate(p);
       if (aiValue < -100 || (p.full >= 35 && Math.abs(aiValue) <= 40)) finish('agreed', 0);
-      else announce('AI 拒绝和棋，棋局继续。');
+      else announce(() => t("The AI declined the draw. Play continues."));
     }
   });
+  function updateThemeLabel() {
+    $('theme').querySelector('span').textContent = green ? t("Tournament green") : t("Wooden board");
+  }
+
   $('theme').addEventListener('click', () => {
     green = !green;
     document.body.classList.toggle('green', green);
     $('theme').setAttribute('aria-pressed', String(green));
-    $('theme').querySelector('span').textContent = green ? '赛事绿白' : '木纹棋盘';
+    updateThemeLabel();
   });
   $('sound').addEventListener('click', () => {
     muted = !muted;
@@ -551,9 +559,9 @@
     try {
       const position = core.fromFen($('fen').value);
       reset(position, false);
-      $('fen-info').textContent = '已导入。重复局面历史从此处开始计算。';
+      $('fen-info').textContent = t("Position imported. Repetition history starts here.");
     } catch (error) {
-      $('fen-info').textContent = error.message;
+      $('fen-info').textContent = fromSource(error.message);
     }
   });
   $('fen-export').addEventListener('click', async () => {
@@ -562,14 +570,24 @@
     try {
       if (!navigator.clipboard?.writeText) throw new Error();
       await navigator.clipboard.writeText(fen);
-      $('fen-info').textContent = '已复制当前 FEN。';
+      $('fen-info').textContent = t("Current FEN copied.");
     } catch {
       $('fen').focus();
       $('fen').select();
-      $('fen-info').textContent = '已选中当前 FEN，按 Ctrl+C 或使用系统复制菜单。';
+      $('fen-info').textContent = t("The current FEN is selected. Use Ctrl+C or your system's Copy command.");
     }
   });
 
   updateScores();
   reset(core.fromFen(core.START), true);
+  document.addEventListener("game-language-change", () => {
+    renderBoard();
+    renderPlayers();
+    renderNotation();
+    renderEval();
+    renderControls();
+    updateScores();
+    updateThemeLabel();
+    announce(currentAnnouncement);
+  });
 })();

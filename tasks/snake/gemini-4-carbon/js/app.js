@@ -1,9 +1,11 @@
 (function () {
   'use strict';
+  const { t, fromSource } = window.GameLanguage;
+
 
   var Core = window.NeonSnakeCore;
   if (!Core) {
-    throw new Error('NeonSnakeCore 未加载，请确认 js/game-core.js 路径正确。');
+    throw new Error(t("NeonSnakeCore failed to load. Check the path to js/game-core.js."));
   }
 
   // DOM Elements
@@ -171,24 +173,24 @@
   function getToastSpec() {
     switch (state.status) {
       case 'idle':
-        return { text: '点击「开始」启动霓虹引擎', tone: 'info', visible: true };
+        return { text: t("Select Start to play"), tone: 'info', visible: true };
       case 'running':
         return { text: '', tone: 'info', visible: false };
       case 'paused':
         if (state.pauseReason === 'visibility') {
-          return { text: '切走标签页已自动暂停，请点击「继续」', tone: 'warn', visible: true };
+          return { text: t("Paused when you left the tab. Select Resume to continue."), tone: 'warn', visible: true };
         }
-        return { text: '游戏已暂停 · 点击「继续」恢复', tone: 'warn', visible: true };
+        return { text: t("Paused · Select Resume to continue"), tone: 'warn', visible: true };
       case 'gameover':
         if (state.failReason === 'wall') {
-          return { text: '越出棋盘边界！点击「重开」再战', tone: 'danger', visible: true };
+          return { text: t("You hit the wall! Select Restart to try again."), tone: 'danger', visible: true };
         }
         if (state.failReason === 'obstacle') {
-          return { text: '撞上霓虹障碍！点击「重开」再战', tone: 'danger', visible: true };
+          return { text: t("You hit an obstacle! Select Restart to try again."), tone: 'danger', visible: true };
         }
-        return { text: '撞到蛇身！点击「重开」再战', tone: 'danger', visible: true };
+        return { text: t("You hit the snake's body! Select Restart to try again."), tone: 'danger', visible: true };
       case 'won':
-        return { text: '满盘通关！占满全部可用格！', tone: 'win', visible: true };
+        return { text: t("You win! The snake filled every available square."), tone: 'win', visible: true };
       default:
         return { text: '', tone: 'info', visible: false };
     }
@@ -207,10 +209,10 @@
     modeClassicBtn.classList.toggle('is-active', state.mode === 'classic');
     modeChallengeBtn.classList.toggle('is-active', state.mode === 'challenge');
 
-    hudMode.textContent = modeInfo.name;
+    hudMode.textContent = fromSource(modeInfo.name);
     hudScore.textContent = String(state.score);
     hudHighScore.textContent = String(bestScore);
-    hudStatus.textContent = Core.formatStatusLabel(state);
+    hudStatus.textContent = fromSource(Core.formatStatusLabel(state));
     hudStatus.setAttribute('data-status', state.status);
 
     hudInterval.textContent = state.intervalMs + 'ms';
@@ -683,10 +685,14 @@
     }
   });
 
+  function updateSoundLabel() {
+    btnSound.textContent = soundEnabled ? t("Sound: On") : t("Sound: Off");
+  }
+
   btnSound.addEventListener('click', function () {
     soundEnabled = !soundEnabled;
     btnSound.setAttribute('aria-pressed', String(soundEnabled));
-    btnSound.textContent = soundEnabled ? '音效: 开' : '音效: 关';
+    updateSoundLabel();
   });
 
   // Auto-pause when tab becomes hidden; require manual resume when returning
@@ -727,6 +733,11 @@
   };
 
   // Boot
+  updateSoundLabel();
   syncUI();
   resizeCanvas();
+  document.addEventListener("game-language-change", () => {
+    updateSoundLabel();
+    syncUI();
+  });
 })();

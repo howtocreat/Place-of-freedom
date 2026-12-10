@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Shell Circuit · Maze Tank Arena</title>
+  <title data-zh='{"text0":"Shell Circuit · 迷宫坦克竞技场"}'>Shell Circuit · Maze Tank Arena</title>
   <link rel="stylesheet" href="style.css">
+  <script src="i18n.js" defer></script>
   <script defer src="maze.js"></script>
   <script defer src="pathfinding.js"></script>
   <script defer src="physics.js"></script>
@@ -15,107 +16,117 @@
   <script defer src="view.js"></script>
   <script defer src="audio.js"></script>
   <script defer src="main.js"></script>
+  <style>
+    #language-toggle {
+      min-height: 34px; padding: 5px 9px; border: 1px solid currentColor;
+      border-radius: 6px; background: transparent; color: inherit;
+      cursor: pointer; font: 600 12px/1.2 system-ui, sans-serif; white-space: nowrap;
+    }
+    #language-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+    .has-language-toggle { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  </style>
 </head>
 <body>
   <div class="site">
     <header class="topbar">
       <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><i></i></span> Shell Circuit</a>
-      <div class="top-actions">
-        <button id="theme" class="quiet" type="button" aria-pressed="false"><span class="theme-icon" aria-hidden="true"></span>Tactical theme</button>
-        <button id="sound" class="quiet" type="button" aria-pressed="false"><span class="sound-icon" aria-hidden="true">♪</span> Sound on</button>
+      <div class="top-actions has-language-toggle">
+        <button type="button" id="language-toggle" lang="zh-CN" title="Switch to Simplified Chinese">简体中文</button>
+        <button id="theme" class="quiet" type="button" aria-pressed="false" data-zh='{"text0":"战术主题"}'><span class="theme-icon" aria-hidden="true"></span>Tactical theme</button>
+        <button id="sound" class="quiet" type="button" aria-pressed="false" data-zh='{"text0":"音效开启"}'><span class="sound-icon" aria-hidden="true">♪</span> Sound on</button>
       </div>
     </header>
 
     <div class="intro">
-      <div><h1>MAZE ARENA<span>.</span></h1><p>Bank your shots. Survive the ricochet.</p></div>
+      <div><h1 data-zh='{"text0":"迷宫竞技场"}'>MAZE ARENA<span>.</span></h1><p data-zh='{"text0":"利用炮弹反弹，在交火中存活。"}'>Bank your shots. Survive the ricochet.</p></div>
       <div class="match-tools" id="match-tools" hidden>
-        <button id="pause" class="quiet" type="button">Pause <kbd>Esc</kbd></button>
-        <button id="restart" class="quiet" type="button">Restart</button>
-        <button id="setup" class="quiet" type="button">Setup</button>
+        <button id="pause" class="quiet" type="button" data-zh='{"text0":"暂停"}'>Pause <kbd>Esc</kbd></button>
+        <button id="restart" class="quiet" type="button" data-zh='{"text0":"重开"}'>Restart</button>
+        <button id="setup" class="quiet" type="button" data-zh='{"text0":"设置"}'>Setup</button>
       </div>
     </div>
 
     <main class="layout">
       <aside class="panel">
         <form id="lobby">
-          <h2>Match setup</h2>
-          <div class="presets" aria-label="Match presets">
-            <button type="button" data-preset="solo" aria-pressed="true">Solo</button>
-            <button type="button" data-preset="duel" aria-pressed="false">2P</button>
-            <button type="button" data-preset="trio" aria-pressed="false">3P</button>
+          <h2 data-zh='{"text0":"对局设置"}'>Match setup</h2>
+          <div class="presets" aria-label="Match presets" data-zh='{"aria-label":"对局预设"}'>
+            <button type="button" data-preset="solo" aria-pressed="true" data-zh='{"text0":"单人"}'>Solo</button>
+            <button type="button" data-preset="duel" aria-pressed="false" data-zh='{"text0":"双人"}'>2P</button>
+            <button type="button" data-preset="trio" aria-pressed="false" data-zh='{"text0":"三人"}'>3P</button>
           </div>
           <fieldset class="crew">
-            <legend>Drivers</legend>
+            <legend data-zh='{"text0":"驾驶员"}'>Drivers</legend>
             <div class="slot" data-slot="0">
-              <label for="slot-0"><i class="chip red"></i>P1</label>
-              <select id="slot-0"><option value="human">Player</option><option value="ai">AI</option><option value="off">Off</option></select>
-              <select id="skill-0" aria-label="P1 AI difficulty" hidden><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select>
+              <label for="slot-0" data-zh='{"text0":"玩家 1"}'><i class="chip red"></i>P1</label>
+              <select id="slot-0"><option value="human" data-zh='{"text0":"玩家"}'>Player</option><option value="ai">AI</option><option value="off" data-zh='{"text0":"关闭"}'>Off</option></select>
+              <select id="skill-0" aria-label="P1 AI difficulty" hidden data-zh='{"aria-label":"玩家 1 的 AI 难度"}'><option value="easy" data-zh='{"text0":"简单"}'>Easy</option><option value="normal" selected data-zh='{"text0":"普通"}'>Normal</option><option value="hard" data-zh='{"text0":"困难"}'>Hard</option></select>
             </div>
             <div class="slot" data-slot="1">
-              <label for="slot-1"><i class="chip green"></i>P2</label>
-              <select id="slot-1"><option value="human">Player</option><option value="ai" selected>AI</option><option value="off">Off</option></select>
-              <select id="skill-1" aria-label="P2 AI difficulty"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select>
+              <label for="slot-1" data-zh='{"text0":"玩家 2"}'><i class="chip green"></i>P2</label>
+              <select id="slot-1"><option value="human" data-zh='{"text0":"玩家"}'>Player</option><option value="ai" selected>AI</option><option value="off" data-zh='{"text0":"关闭"}'>Off</option></select>
+              <select id="skill-1" aria-label="P2 AI difficulty" data-zh='{"aria-label":"玩家 2 的 AI 难度"}'><option value="easy" data-zh='{"text0":"简单"}'>Easy</option><option value="normal" selected data-zh='{"text0":"普通"}'>Normal</option><option value="hard" data-zh='{"text0":"困难"}'>Hard</option></select>
             </div>
             <div class="slot" data-slot="2">
-              <label for="slot-2"><i class="chip blue"></i>P3</label>
-              <select id="slot-2"><option value="human">Player</option><option value="ai">AI</option><option value="off" selected>Off</option></select>
-              <select id="skill-2" aria-label="P3 AI difficulty" hidden><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select>
+              <label for="slot-2" data-zh='{"text0":"玩家 3"}'><i class="chip blue"></i>P3</label>
+              <select id="slot-2"><option value="human" data-zh='{"text0":"玩家"}'>Player</option><option value="ai">AI</option><option value="off" selected data-zh='{"text0":"关闭"}'>Off</option></select>
+              <select id="skill-2" aria-label="P3 AI difficulty" hidden data-zh='{"aria-label":"玩家 3 的 AI 难度"}'><option value="easy" data-zh='{"text0":"简单"}'>Easy</option><option value="normal" selected data-zh='{"text0":"普通"}'>Normal</option><option value="hard" data-zh='{"text0":"困难"}'>Hard</option></select>
             </div>
           </fieldset>
-          <label class="format-label" for="format">Match format</label>
+          <label class="format-label" for="format" data-zh='{"text0":"比赛形式"}'>Match format</label>
           <select id="format" class="format">
-            <option value="0">Free play</option>
-            <option value="5">First to 5</option>
-            <option value="10">First to 10</option>
+            <option value="0" data-zh='{"text0":"自由对战"}'>Free play</option>
+            <option value="5" data-zh='{"text0":"先得 5 分"}'>First to 5</option>
+            <option value="10" data-zh='{"text0":"先得 10 分"}'>First to 10</option>
           </select>
-          <button id="start" class="primary" type="submit">Start match <span aria-hidden="true">↗</span></button>
-          <p id="lobby-error" class="error" role="alert" hidden>Enable at least two drivers.</p>
+          <button id="start" class="primary" type="submit" data-zh='{"text0":"开始对战"}'>Start match <span aria-hidden="true">↗</span></button>
+          <p id="lobby-error" class="error" role="alert" hidden data-zh='{"text0":"至少启用两名驾驶员。"}'>Enable at least two drivers.</p>
         </form>
-        <section id="scoreboard" hidden aria-label="Scores">
-          <h2>Scoreboard</h2>
+        <section id="scoreboard" hidden aria-label="Scores" data-zh='{"aria-label":"分数"}'>
+          <h2 data-zh='{"text0":"计分板"}'>Scoreboard</h2>
           <p id="score-format" class="muted"></p>
           <div id="scores"></div>
         </section>
         <section class="controls" aria-labelledby="controls-title">
-          <h3 id="controls-title">Driver controls</h3>
+          <h3 id="controls-title" data-zh='{"text0":"驾驶员操作"}'>Driver controls</h3>
           <div id="keys"></div>
         </section>
       </aside>
 
-      <section class="arena" aria-label="Maze arena">
+      <section class="arena" aria-label="Maze arena" data-zh='{"aria-label":"迷宫竞技场"}'>
         <header class="arena-bar">
-          <div><span class="status-dot" aria-hidden="true"></span><span id="arena-status" role="status">Arena preview</span></div>
+          <div><span class="status-dot" aria-hidden="true"></span><span id="arena-status" role="status" data-zh='{"text0":"竞技场预览"}'>Arena preview</span></div>
           <span id="arena-size" class="mono"></span>
         </header>
         <div class="field" id="field">
-          <canvas id="arena" aria-label="Top-down tank maze">A browser with Canvas 2D is required.</canvas>
+          <canvas id="arena" aria-label="Top-down tank maze" data-zh='{"text0":"需要支持 Canvas 2D 的浏览器。","aria-label":"俯视坦克迷宫"}'>A browser with Canvas 2D is required.</canvas>
           <div id="banner" class="banner" hidden><strong id="banner-title"></strong><span id="banner-detail"></span></div>
           <div id="overlay" class="overlay" hidden>
             <section class="overlay-card" aria-labelledby="overlay-title">
-              <h2 id="overlay-title">Paused</h2>
+              <h2 id="overlay-title" data-zh='{"text0":"已暂停"}'>Paused</h2>
               <p id="overlay-detail"></p>
               <div id="overlay-keys"></div>
               <div class="overlay-actions">
-                <button id="resume" type="button" class="primary">Resume</button>
-                <button id="overlay-setup" type="button" class="quiet">Setup</button>
+                <button id="resume" type="button" class="primary" data-zh='{"text0":"继续"}'>Resume</button>
+                <button id="overlay-setup" type="button" class="quiet" data-zh='{"text0":"设置"}'>Setup</button>
               </div>
             </section>
           </div>
         </div>
-        <div class="arsenal" aria-label="Weapon pickups">
-          <span class="arsenal-label">Pickups</span>
+        <div class="arsenal" aria-label="Weapon pickups" data-zh='{"aria-label":"武器道具"}'>
+          <span class="arsenal-label" data-zh='{"text0":"道具"}'>Pickups</span>
           <div class="weapons">
-            <span title="Laser · Instant ricochet beam"><canvas width="22" height="22" data-icon="laser" aria-hidden="true"></canvas>Laser</span>
-            <span title="Homing · Seeker that can track its owner"><canvas width="22" height="22" data-icon="homing" aria-hidden="true"></canvas>Homing</span>
-            <span title="Frag bomb · Press fire again to split into 14 shards"><canvas width="22" height="22" data-icon="frag" aria-hidden="true"></canvas>Frag bomb</span>
-            <span title="Gatling · 13-round automatic burst"><canvas width="22" height="22" data-icon="gatling" aria-hidden="true"></canvas>Gatling</span>
-            <span title="Mine · Arms after a short delay"><canvas width="22" height="22" data-icon="mine" aria-hidden="true"></canvas>Mine</span>
+            <span title="Laser · Instant ricochet beam" data-zh='{"text0":"激光","title":"激光 · 瞬发反弹光束"}'><canvas width="22" height="22" data-icon="laser" aria-hidden="true"></canvas>Laser</span>
+            <span title="Homing · Seeker that can track its owner" data-zh='{"text0":"追踪弹","title":"追踪弹 · 也可能追踪发射者"}'><canvas width="22" height="22" data-icon="homing" aria-hidden="true"></canvas>Homing</span>
+            <span title="Frag bomb · Press fire again to split into 14 shards" data-zh='{"text0":"破片弹","title":"破片弹 · 再按开火键分裂成 14 枚碎片"}'><canvas width="22" height="22" data-icon="frag" aria-hidden="true"></canvas>Frag bomb</span>
+            <span title="Gatling · 13-round automatic burst" data-zh='{"text0":"加特林","title":"加特林 · 自动连射 13 发"}'><canvas width="22" height="22" data-icon="gatling" aria-hidden="true"></canvas>Gatling</span>
+            <span title="Mine · Arms after a short delay" data-zh='{"text0":"地雷","title":"地雷 · 短暂延时后生效"}'><canvas width="22" height="22" data-icon="mine" aria-hidden="true"></canvas>Mine</span>
           </div>
         </div>
       </section>
     </main>
 
-    <footer><span>Local play · 2–3 drivers</span><a href="tests.html">Rules &amp; physics tests ↗</a></footer>
+    <footer><span data-zh='{"text0":"同屏游玩 · 2–3 名驾驶员"}'>Local play · 2–3 drivers</span><a href="tests.html" data-zh='{"text0":"规则与物理测试 ↗"}'>Rules &amp; physics tests ↗</a></footer>
   </div>
 </body>
 </html>

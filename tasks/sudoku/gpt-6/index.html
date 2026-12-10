@@ -1,12 +1,13 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f3efe5">
-  <title>方格数独</title>
+  <title data-zh='{"text0":"方格数独"}'>Grid Sudoku</title>
   <link rel="stylesheet" href="style.css">
+  <script src="i18n.js" defer></script>
   <script defer src="rules.js"></script>
   <script defer src="solver.js"></script>
   <script defer src="logic.js"></script>
@@ -14,17 +15,27 @@
   <script defer src="position.js"></script>
   <script defer src="history.js"></script>
   <script defer src="game.js"></script>
+  <style>
+    #language-toggle {
+      min-height: 34px; padding: 5px 9px; border: 1px solid currentColor;
+      border-radius: 6px; background: transparent; color: inherit;
+      cursor: pointer; font: 600 12px/1.2 system-ui, sans-serif; white-space: nowrap;
+    }
+    #language-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+    .has-language-toggle { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  </style>
 </head>
 <body>
   <div class="site">
     <header class="masthead">
       <div class="brand">
         <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        <span>方格 <span class="brand-english" lang="en">SUDOKU</span></span>
+        <span data-zh='{"text0":"方格"}'>Grid <span class="brand-english" lang="en">SUDOKU</span></span>
       </div>
-      <div class="utilities">
-        <button type="button" class="quiet" id="theme" aria-pressed="false"><span aria-hidden="true">☾</span> 夜间</button>
-        <button type="button" class="quiet" id="sound" aria-pressed="true"><span aria-hidden="true">♪</span> 音效</button>
+      <div class="utilities has-language-toggle">
+        <button type="button" id="language-toggle" lang="zh-CN" title="Switch to Simplified Chinese">简体中文</button>
+        <button type="button" class="quiet" id="theme" aria-pressed="false" data-zh='{"text0":"夜间"}'><span aria-hidden="true">☾</span> Dark mode</button>
+        <button type="button" class="quiet" id="sound" aria-pressed="true" data-zh='{"text0":"音效"}'><span aria-hidden="true">♪</span> Sound</button>
       </div>
     </header>
 
@@ -32,75 +43,75 @@
       <section class="play" aria-labelledby="game-title">
         <div class="play-head">
           <div>
-            <h1 id="game-title">数独</h1>
-            <p id="puzzle-label" class="puzzle-label">准备棋盘</p>
+            <h1 id="game-title" data-zh='{"text0":"数独"}'>Sudoku</h1>
+            <p id="puzzle-label" class="puzzle-label" data-zh='{"text0":"准备棋盘"}'>Setting up the board</p>
           </div>
           <div class="clock">
             <div class="clock-data">
-              <span class="mini-label">用时</span>
-              <span id="timer" role="timer" aria-label="用时">00:00</span>
+              <span class="mini-label" data-zh='{"text0":"用时"}'>Time</span>
+              <span id="timer" role="timer" aria-label="Time" data-zh='{"aria-label":"用时"}'>00:00</span>
             </div>
-            <button type="button" id="pause" class="quiet pause" aria-label="暂停" title="暂停（P）">Ⅱ</button>
+            <button type="button" id="pause" class="quiet pause" aria-label="Pause" title="Pause (P)" data-zh='{"aria-label":"暂停","title":"暂停（P）"}'>Ⅱ</button>
           </div>
         </div>
 
         <div class="board-frame" id="board-frame">
-          <div id="board" class="board" role="grid" aria-label="数独棋盘" aria-describedby="shortcuts" hidden></div>
+          <div id="board" class="board" role="grid" aria-label="Sudoku grid" aria-describedby="shortcuts" hidden data-zh='{"aria-label":"数独棋盘"}'></div>
           <div id="cover" class="cover">
             <span class="cover-mark" aria-hidden="true">▦</span>
-            <p id="cover-text">正在生成题目</p>
-            <button type="button" id="resume" class="primary" hidden>继续游戏</button>
+            <p id="cover-text" data-zh='{"text0":"正在生成题目"}'>Generating puzzle</p>
+            <button type="button" id="resume" class="primary" hidden data-zh='{"text0":"继续游戏"}'>Resume</button>
           </div>
         </div>
 
         <div class="play-foot">
-          <p id="message" class="message" role="status">正在生成题目…</p>
-          <div class="error-readout" id="error-readout"><span>错步</span> <strong id="errors">0</strong></div>
+          <p id="message" class="message" role="status" data-zh='{"text0":"正在生成题目…"}'>Generating puzzle…</p>
+          <div class="error-readout" id="error-readout"><span data-zh='{"text0":"错步"}'>Mistakes</span> <strong id="errors">0</strong></div>
         </div>
       </section>
 
-      <aside class="console" aria-label="游戏操作">
-        <section class="play-controls" aria-label="选题和输入">
+      <aside class="console" aria-label="Game actions" data-zh='{"aria-label":"游戏操作"}'>
+        <section class="play-controls" aria-label="Puzzle and input" data-zh='{"aria-label":"选题和输入"}'>
           <fieldset class="choose">
-            <legend>难度</legend>
+            <legend data-zh='{"text0":"难度"}'>Difficulty</legend>
             <div class="levels">
-              <label><input type="radio" name="difficulty" value="easy" checked><span>入门</span></label>
-              <label><input type="radio" name="difficulty" value="normal"><span>普通</span></label>
-              <label><input type="radio" name="difficulty" value="hard"><span>困难</span></label>
-              <label><input type="radio" name="difficulty" value="expert"><span>专家</span></label>
+              <label><input type="radio" name="difficulty" value="easy" checked><span data-zh='{"text0":"入门"}'>Beginner</span></label>
+              <label><input type="radio" name="difficulty" value="normal"><span data-zh='{"text0":"普通"}'>Normal</span></label>
+              <label><input type="radio" name="difficulty" value="hard"><span data-zh='{"text0":"困难"}'>Hard</span></label>
+              <label><input type="radio" name="difficulty" value="expert"><span data-zh='{"text0":"专家"}'>Expert</span></label>
             </div>
           </fieldset>
-          <button type="button" class="new-game" id="new-game"><span aria-hidden="true">＋</span> 新游戏</button>
+          <button type="button" class="new-game" id="new-game" data-zh='{"text0":"新游戏"}'><span aria-hidden="true">＋</span> New game</button>
 
           <div class="input-controls" id="input-controls">
-            <div class="mode" role="group" aria-label="输入模式">
-              <button type="button" id="pen" aria-pressed="true">填数</button>
-              <button type="button" id="pencil" aria-pressed="false">笔记 <kbd>N</kbd></button>
+            <div class="mode" role="group" aria-label="Input mode" data-zh='{"aria-label":"输入模式"}'>
+              <button type="button" id="pen" aria-pressed="true" data-zh='{"text0":"填数"}'>Digit</button>
+              <button type="button" id="pencil" aria-pressed="false" data-zh='{"text0":"笔记"}'>Notes <kbd>N</kbd></button>
             </div>
-            <div class="keypad" id="keypad" role="group" aria-label="数字键盘"></div>
-            <div class="tools" role="group" aria-label="编辑棋盘">
-              <button type="button" id="undo" title="撤销（Ctrl+Z）"><span aria-hidden="true">↶</span> 撤销</button>
-              <button type="button" id="redo" title="重做（Ctrl+Y）"><span aria-hidden="true">↷</span> 重做</button>
-              <button type="button" id="erase" title="擦除（Backspace / Delete）"><span aria-hidden="true">⌫</span> 擦除</button>
-              <button type="button" id="hint" title="填入一格正确答案"><span aria-hidden="true">◇</span> 提示</button>
-              <button type="button" id="candidates" title="用当前合法候选覆盖所有空格笔记"><span aria-hidden="true">⠿</span> 补齐候选</button>
+            <div class="keypad" id="keypad" role="group" aria-label="Number pad" data-zh='{"aria-label":"数字键盘"}'></div>
+            <div class="tools" role="group" aria-label="Edit board" data-zh='{"aria-label":"编辑棋盘"}'>
+              <button type="button" id="undo" title="Undo (Ctrl+Z)" data-zh='{"text0":"撤销","title":"撤销（Ctrl+Z）"}'><span aria-hidden="true">↶</span> Undo</button>
+              <button type="button" id="redo" title="Redo (Ctrl+Y)" data-zh='{"text0":"重做","title":"重做（Ctrl+Y）"}'><span aria-hidden="true">↷</span> Redo</button>
+              <button type="button" id="erase" title="Erase (Backspace / Delete)" data-zh='{"text0":"擦除","title":"擦除（Backspace / Delete）"}'><span aria-hidden="true">⌫</span> Erase</button>
+              <button type="button" id="hint" title="Fill one square with the correct digit" data-zh='{"text0":"提示","title":"填入一格正确答案"}'><span aria-hidden="true">◇</span> Hint</button>
+              <button type="button" id="candidates" title="Replace notes in blank squares with all valid candidates" data-zh='{"text0":"补齐候选","title":"用当前合法候选覆盖所有空格笔记"}'><span aria-hidden="true">⠿</span> Fill candidates</button>
             </div>
           </div>
         </section>
 
         <details class="side-panel" id="preferences">
-          <summary>游玩设置</summary>
+          <summary data-zh='{"text0":"游玩设置"}'>Game settings</summary>
           <div class="panel-content options">
-            <label class="check"><input type="checkbox" id="mistakes" checked><span>错步提醒<small>关闭后进入纯粹模式，仍会标出重复数字。</small></span></label>
-            <label class="check"><input type="checkbox" id="auto-notes" checked><span>一键候选辅助<small>开启工具栏上的「补齐候选」。</small></span></label>
-            <p id="storage-note" class="storage-note">进度会自动保存。</p>
+            <label class="check"><input type="checkbox" id="mistakes" checked><span data-zh='{"text0":"错步提醒"}'>Mistake alerts<small data-zh='{"text0":"关闭后进入纯粹模式，仍会标出重复数字。"}'>Turn off for classic play. Duplicate digits are still marked.</small></span></label>
+            <label class="check"><input type="checkbox" id="auto-notes" checked><span data-zh='{"text0":"一键候选辅助"}'>Auto-fill candidates<small data-zh='{"text0":"开启工具栏上的「补齐候选」。"}'>Enable Fill candidates in the toolbar.</small></span></label>
+            <p id="storage-note" class="storage-note" data-zh='{"text0":"进度会自动保存。"}'>Progress is saved automatically.</p>
           </div>
         </details>
         <details class="side-panel" id="records">
-          <summary>通关纪录 <span id="record-total" class="record-total">0 局</span></summary>
+          <summary data-zh='{"text0":"通关纪录"}'>Completion records <span id="record-total" class="record-total" data-zh='{"text0":"0 局"}'>0 games</span></summary>
           <div class="panel-content">
             <table>
-              <thead><tr><th scope="col">难度</th><th scope="col">完成局数</th><th scope="col">最佳用时</th></tr></thead>
+              <thead><tr><th scope="col" data-zh='{"text0":"难度"}'>Difficulty</th><th scope="col" data-zh='{"text0":"完成局数"}'>Games finished</th><th scope="col" data-zh='{"text0":"最佳用时"}'>Best time</th></tr></thead>
               <tbody id="record-rows"></tbody>
             </table>
           </div>
@@ -109,21 +120,21 @@
     </main>
 
     <footer>
-      <p id="shortcuts"><kbd>↑↓←→</kbd> 移格 <kbd>1–9</kbd> 输入 <kbd>N</kbd> 笔记 <kbd>P</kbd> 暂停</p>
-      <a href="tests.html">规则测试 <span aria-hidden="true">↗</span></a>
+      <p id="shortcuts" data-zh='{"text0":"移格","text1":"输入","text2":"笔记","text3":"暂停"}'><kbd>↑↓←→</kbd> Move <kbd>1–9</kbd> Enter digit <kbd>N</kbd> Notes <kbd>P</kbd> Pause</p>
+      <a href="tests.html" data-zh='{"text0":"规则测试"}'>Rule tests <span aria-hidden="true">↗</span></a>
     </footer>
   </div>
 
   <dialog id="replace-dialog" aria-labelledby="replace-title">
     <form method="dialog">
-      <h2 id="replace-title">开始新游戏</h2>
-      <p>当前残局会被替换。通关纪录会保留。</p>
+      <h2 id="replace-title" data-zh='{"text0":"开始新游戏"}'>Start a new game</h2>
+      <p data-zh='{"text0":"当前残局会被替换。通关纪录会保留。"}'>Your current puzzle will be replaced. Completion records will be kept.</p>
       <div class="dialog-actions">
-        <button type="submit" value="cancel" autofocus>继续这局</button>
-        <button type="submit" class="primary" value="new">开始新局</button>
+        <button type="submit" value="cancel" autofocus data-zh='{"text0":"继续这局"}'>Keep playing</button>
+        <button type="submit" class="primary" value="new" data-zh='{"text0":"开始新局"}'>Start new game</button>
       </div>
     </form>
   </dialog>
-  <noscript>请启用 JavaScript 后重新打开此页面。</noscript>
+  <noscript data-zh='{"text0":"请启用 JavaScript 后重新打开此页面。"}'>Enable JavaScript, then open this page again.</noscript>
 </body>
 </html>

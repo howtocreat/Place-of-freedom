@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>Place of Freedom · 离线游戏合集</title>
+  <title data-zh='{"text0":"Place of Freedom · 离线游戏合集"}'>Place of Freedom · Offline Arcade</title>
   <style>
     :root {
       font-family: system-ui, "Microsoft YaHei", sans-serif;
@@ -71,37 +71,100 @@
     a:focus-visible { outline: 2px solid #ffce75; outline-offset: 3px; }
     a span { color: #c4cbd3; font-size: 0.82rem; font-weight: 400; }
   </style>
+  <style>
+    #language-toggle {
+      min-height: 34px; padding: 5px 9px; border: 1px solid currentColor;
+      border-radius: 6px; background: transparent; color: inherit;
+      cursor: pointer; font: 600 12px/1.2 system-ui, sans-serif; white-space: nowrap;
+    }
+    #language-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+    .has-language-toggle { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  </style>
 </head>
 <body>
   <header>
+    <button type="button" id="language-toggle" lang="zh-CN" title="Switch to Simplified Chinese">简体中文</button>
     <h1 lang="en">Place of Freedom</h1>
-    <p>离线游戏合集 · 选择一款开始。游玩后按浏览器的返回键回到这里。</p>
+    <p data-zh='{"text0":"离线游戏合集 · 选择一款开始。游玩后按浏览器的返回键回到这里。"}'>Pick a game to play offline. Use your browser's Back button to return here.</p>
   </header>
   <main>
     <section aria-labelledby="arcade">
-      <h2 id="arcade">街机</h2>
+      <h2 id="arcade" data-zh='{"text0":"街机"}'>Arcade</h2>
       <ul>
-        <li><a href="tasks/snake/Play%20-%20gpt-6.2-sol.html">霓虹贪吃蛇 <span>GPT 版</span></a></li>
-        <li><a href="tasks/snake/Play%20-%20gemini-4-carbon.html">霓虹贪吃蛇 <span>Gemini 版</span></a></li>
-        <li><a href="tasks/flappy-bird/Play%20-%20gpt-6.2-sol.html">暮色飞行 <span>DUSKWING · GPT 版</span></a></li>
-        <li><a href="tasks/flappy-bird/Play%20-%20gemini-4-neon.html">云端飞鸟 <span>Gemini 版</span></a></li>
-        <li><a href="tasks/tank-trouble/Play.html">Shell Circuit <span>迷宫坦克</span></a></li>
-        <li><a href="tasks/breakout/Play.html">余烬打砖块</a></li>
-        <li><a href="tasks/tetris/Play.html">Stackline <span>落块游戏</span></a></li>
+        <li><a data-game-launch href="tasks/snake/Play%20-%20gpt-6.2-sol.html" data-zh='{"text0":"霓虹贪吃蛇"}'>Neon Snake <span data-zh='{"text0":"GPT 版"}'>GPT edition</span></a></li>
+        <li><a data-game-launch href="tasks/snake/Play%20-%20gemini-4-carbon.html" data-zh='{"text0":"霓虹贪吃蛇"}'>Neon Snake <span data-zh='{"text0":"Gemini 版"}'>Gemini edition</span></a></li>
+        <li><a data-game-launch href="tasks/flappy-bird/Play%20-%20gpt-6.2-sol.html" data-zh='{"text0":"暮色飞行"}'>Duskwing <span data-zh='{"text0":"DUSKWING · GPT 版"}'>DUSKWING · GPT edition</span></a></li>
+        <li><a data-game-launch href="tasks/flappy-bird/Play%20-%20gemini-4-neon.html" data-zh='{"text0":"云端飞鸟"}'>Cloudwing <span data-zh='{"text0":"Gemini 版"}'>Gemini edition</span></a></li>
+        <li><a data-game-launch href="tasks/tank-trouble/Play.html">Shell Circuit <span data-zh='{"text0":"迷宫坦克"}'>Maze tank arena</span></a></li>
+        <li><a data-game-launch href="tasks/breakout/Play.html" data-zh='{"text0":"余烬打砖块"}'>Ember Breakout</a></li>
+        <li><a data-game-launch href="tasks/tetris/Play.html">Stackline <span data-zh='{"text0":"落块游戏"}'>Falling-block game</span></a></li>
       </ul>
     </section>
     <section aria-labelledby="puzzles">
-      <h2 id="puzzles">益智与棋盘</h2>
+      <h2 id="puzzles" data-zh='{"text0":"益智与棋盘"}'>Puzzles &amp; Board Games</h2>
       <ul>
-        <li><a href="tasks/2048/Play.html">叠序 <span>2048</span></a></li>
-        <li><a href="tasks/minesweeper/Play.html">扫雷</a></li>
-        <li><a href="tasks/sudoku/Play.html">数独</a></li>
-        <li><a href="tasks/spider-solitaire/Play.html">蜘蛛纸牌</a></li>
-        <li><a href="tasks/gomoku/Play.html">拾伍五子棋</a></li>
-        <li><a href="tasks/xiangqi/Play.html">河界中国象棋</a></li>
-        <li><a href="tasks/chess/Play.html">国际象棋</a></li>
+        <li><a data-game-launch href="tasks/2048/Play.html" data-zh='{"text0":"叠序"}'>Tile Stack <span>2048</span></a></li>
+        <li><a data-game-launch href="tasks/minesweeper/Play.html" data-zh='{"text0":"扫雷"}'>Minesweeper</a></li>
+        <li><a data-game-launch href="tasks/sudoku/Play.html" data-zh='{"text0":"数独"}'>Sudoku</a></li>
+        <li><a data-game-launch href="tasks/spider-solitaire/Play.html" data-zh='{"text0":"蜘蛛纸牌"}'>Spider Solitaire</a></li>
+        <li><a data-game-launch href="tasks/gomoku/Play.html" data-zh='{"text0":"拾伍五子棋"}'>Fifteen Gomoku</a></li>
+        <li><a data-game-launch href="tasks/xiangqi/Play.html" data-zh='{"text0":"河界中国象棋"}'>Riverbound Xiangqi</a></li>
+        <li><a data-game-launch href="tasks/chess/Play.html" data-zh='{"text0":"国际象棋"}'>Chess</a></li>
       </ul>
     </section>
   </main>
+  <script>
+(() => {
+  "use strict";
+
+  let stored;
+  try { stored = localStorage.getItem("place-of-freedom.language"); } catch {}
+  const requested = new URLSearchParams(location.search).get("lang");
+  let language = requested === "en" || requested === "zh-CN" ? requested :
+    stored === "zh-CN" ? "zh-CN" : "en";
+  const toggle = document.getElementById("language-toggle");
+
+  // Keep existing text nodes so game controls retain their icons and event handlers.
+  const labels = [...document.querySelectorAll("[data-zh]")].flatMap(element => {
+    const textNodes = [...element.childNodes].filter(node => node.nodeType === Node.TEXT_NODE && node.data.trim());
+    return Object.entries(JSON.parse(element.dataset.zh)).map(([name, translation]) => {
+      if (name.startsWith("text")) {
+        const node = textNodes[Number(name.slice(4))];
+        const english = node.data;
+        return () => { node.data = language === "zh-CN" ? english.replace(english.trim(), () => translation) : english; };
+      }
+      const english = element.getAttribute(name);
+      return () => element.setAttribute(name, language === "zh-CN" ? translation : english);
+    });
+  });
+
+  function apply() {
+    document.documentElement.lang = language;
+    labels.forEach(update => update());
+    toggle.textContent = language === "en" ? "简体中文" : "English";
+    toggle.lang = language === "en" ? "zh-CN" : "en";
+    toggle.title = language === "en" ? "Switch to Simplified Chinese" : "切换为英语";
+    for (const link of document.querySelectorAll("[data-game-launch]")) {
+      const url = new URL(link.href);
+      url.searchParams.set("lang", language);
+      link.href = url.href;
+    }
+  }
+
+  toggle.addEventListener("click", () => {
+    language = language === "en" ? "zh-CN" : "en";
+    try { localStorage.setItem("place-of-freedom.language", language); } catch {}
+    try {
+      const url = new URL(location.href);
+      url.searchParams.set("lang", language);
+      history.replaceState(history.state, "", url);
+    } catch {}
+    apply();
+  });
+
+  apply();
+})();
+
+  </script>
 </body>
 </html>

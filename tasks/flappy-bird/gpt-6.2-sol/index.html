@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#171320">
-  <meta name="description" content="暮色飞行是一款离线可玩的像素管道小鸟游戏。">
-  <title>暮色飞行 · DUSKWING</title>
+  <meta name="description" content="Duskwing is an offline pixel-art game about flying through pipes." data-zh='{"content":"暮色飞行是一款离线可玩的像素管道小鸟游戏。"}'>
+  <title data-zh='{"text0":"暮色飞行 · DUSKWING"}'>DUSKWING</title>
   <style>
     :root {
       color-scheme: dark;
@@ -273,34 +273,44 @@
       .action:hover, .action:active { transform: none; }
     }
   </style>
+  <style>
+    #language-toggle {
+      min-height: 34px; padding: 5px 9px; border: 1px solid currentColor;
+      border-radius: 6px; background: transparent; color: inherit;
+      cursor: pointer; font: 600 12px/1.2 system-ui, sans-serif; white-space: nowrap;
+    }
+    #language-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+    .has-language-toggle { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  </style>
 </head>
 <body>
-  <main class="shell" aria-label="暮色飞行小游戏">
+  <main class="shell" aria-label="Duskwing game" data-zh='{"aria-label":"暮色飞行小游戏"}'>
     <header class="topbar">
       <div class="brand" aria-label="DUSKWING">
         <div class="brand-icon" aria-hidden="true"><canvas id="logo" width="34" height="28"></canvas></div>
         <strong aria-hidden="true">DUSKWING</strong>
       </div>
-      <div class="toolbar">
-        <button class="tool" id="sound" type="button" aria-label="静音" aria-pressed="false" title="音效开关">
-          <span class="icon sound-icon" aria-hidden="true"></span><span aria-hidden="true">音效</span>
+      <div class="toolbar has-language-toggle">
+        <button type="button" id="language-toggle" lang="zh-CN" title="Switch to Simplified Chinese">简体中文</button>
+        <button class="tool" id="sound" type="button" aria-label="Mute" aria-pressed="false" title="Toggle sound" data-zh='{"aria-label":"静音","title":"音效开关"}'>
+          <span class="icon sound-icon" aria-hidden="true"></span><span aria-hidden="true" data-zh='{"text0":"音效"}'>Sound</span>
         </button>
-        <button class="tool" id="pause" type="button" aria-label="暂停游戏" aria-pressed="false" title="暂停或继续（P）" disabled>
-          <span class="icon pause-icon" aria-hidden="true"></span><span aria-hidden="true">暂停</span>
+        <button class="tool" id="pause" type="button" aria-label="Pause game" aria-pressed="false" title="Pause or resume (P)" disabled data-zh='{"aria-label":"暂停游戏","title":"暂停或继续（P）"}'>
+          <span class="icon pause-icon" aria-hidden="true"></span><span aria-hidden="true" data-zh='{"text0":"暂停"}'>Pause</span>
         </button>
       </div>
     </header>
 
     <div class="layout">
-      <section class="cabinet" aria-label="游戏">
-        <div class="stage" id="stage" tabindex="0" role="region" aria-label="飞行区域" aria-describedby="play-hint">
+      <section class="cabinet" aria-label="Game" data-zh='{"aria-label":"游戏"}'>
+        <div class="stage" id="stage" tabindex="0" role="region" aria-label="Flight area" aria-describedby="play-hint" data-zh='{"aria-label":"飞行区域"}'>
           <canvas id="game" aria-hidden="true"></canvas>
           <div class="live-score" id="live-score" aria-hidden="true" hidden>00</div>
           <div class="overlay start" id="start-screen">
             <div class="start-copy">
-              <h1>暮色飞行</h1>
-              <p>拍动翅膀，穿过暮色中的管道。</p>
-              <button class="action" id="start" type="button"><span class="action-icon" aria-hidden="true"></span>开始飞行</button>
+              <h1 data-zh='{"text0":"暮色飞行"}'>Duskwing</h1>
+              <p data-zh='{"text0":"拍动翅膀，穿过暮色中的管道。"}'>Flap to fly through the pipes at dusk.</p>
+              <button class="action" id="start" type="button" data-zh='{"text0":"开始飞行"}'><span class="action-icon" aria-hidden="true"></span>Start flying</button>
             </div>
           </div>
           <div class="overlay dialog-wrap" id="result-screen" hidden>
@@ -312,31 +322,34 @@
           </div>
         </div>
         <div class="stage-status">
-          <div class="status-label"><span class="status-dot" id="status-dot" aria-hidden="true"></span><span id="status" role="status">准备起飞</span></div>
-          <span id="play-hint">空格键 / 点击画面</span>
+          <div class="status-label"><span class="status-dot" id="status-dot" aria-hidden="true"></span><span id="status" role="status" data-zh='{"text0":"准备起飞"}'>Ready to fly</span></div>
+          <span id="play-hint" data-zh='{"text0":"空格键 / 点击画面"}'>Space / Click the playfield</span>
         </div>
       </section>
 
-      <aside class="side" aria-label="计分与操作">
+      <aside class="side" aria-label="Score and controls" data-zh='{"aria-label":"计分与操作"}'>
         <section class="panel" aria-labelledby="scores-title">
-          <h2 class="panel-title" id="scores-title"><span class="icon bars-icon" aria-hidden="true"><i></i><i></i><i></i></span>计分板</h2>
-          <div class="best"><span>最高纪录</span><strong id="best">00</strong></div>
-          <div class="current"><span>本局得分</span><strong id="score">00</strong></div>
+          <h2 class="panel-title" id="scores-title" data-zh='{"text0":"计分板"}'><span class="icon bars-icon" aria-hidden="true"><i></i><i></i><i></i></span>Scoreboard</h2>
+          <div class="best"><span data-zh='{"text0":"最高纪录"}'>Best score</span><strong id="best">00</strong></div>
+          <div class="current"><span data-zh='{"text0":"本局得分"}'>Score</span><strong id="score">00</strong></div>
         </section>
         <section class="panel" aria-labelledby="controls-title">
-          <h2 class="panel-title" id="controls-title"><span class="icon keys-icon" aria-hidden="true"></span>操作方式</h2>
+          <h2 class="panel-title" id="controls-title" data-zh='{"text0":"操作方式"}'><span class="icon keys-icon" aria-hidden="true"></span>Controls</h2>
           <div class="controls">
-            <div class="control"><span>拍动翅膀</span><kbd>空格</kbd></div>
-            <div class="control"><span>暂停 / 继续</span><kbd>P</kbd></div>
+            <div class="control"><span data-zh='{"text0":"拍动翅膀"}'>Flap</span><kbd data-zh='{"text0":"空格"}'>Space</kbd></div>
+            <div class="control"><span data-zh='{"text0":"暂停 / 继续"}'>Pause / Resume</span><kbd>P</kbd></div>
           </div>
-          <p class="touch-hint">也可直接点击或轻触游戏画面。</p>
+          <p class="touch-hint" data-zh='{"text0":"也可直接点击或轻触游戏画面。"}'>You can also click or tap the playfield.</p>
         </section>
         <p class="version">v1.0.0</p>
       </aside>
     </div>
   </main>
+  <script src="i18n.js"></script>
   <script>
     'use strict';
+    const { t } = window.GameLanguage;
+
 
     const element = (id) => document.getElementById(id);
     const stage = element('stage');
@@ -786,28 +799,29 @@
 
     function updateSoundButton() {
       soundButton.setAttribute('aria-pressed', String(muted));
-      soundButton.lastElementChild.textContent = muted ? '已静音' : '音效';
+      soundButton.setAttribute('aria-label', muted ? t("Unmute") : t("Mute"));
+      soundButton.lastElementChild.textContent = muted ? t("Muted") : t("Sound");
     }
 
     function setState(next) {
       state = next;
       const paused = next === 'paused';
       const over = next === 'over';
-      const stateLabels = { ready: '准备起飞', running: '飞行中', paused: '已暂停', over: '飞行结束' };
+      const stateLabels = { ready: t("Ready to fly"), running: t("Flying"), paused: t("Paused"), over: t("Flight over") };
       element('start-screen').hidden = next !== 'ready';
       element('result-screen').hidden = !paused && !over;
       element('live-score').hidden = next !== 'running';
       element('status-dot').dataset.state = next;
       element('status').textContent = stateLabels[next];
-      element('play-hint').textContent = paused ? '按 P 或轻触继续' : '空格键 / 点击画面';
+      element('play-hint').textContent = paused ? t("Press P or tap to resume") : t("Space / Click the playfield");
       pauseButton.disabled = !paused && next !== 'running';
       pauseButton.setAttribute('aria-pressed', String(paused));
-      pauseButton.setAttribute('aria-label', paused ? '继续游戏' : '暂停游戏');
-      pauseButton.lastElementChild.textContent = paused ? '继续' : '暂停';
+      pauseButton.setAttribute('aria-label', paused ? t("Resume game") : t("Pause game"));
+      pauseButton.lastElementChild.textContent = paused ? t("Resume") : t("Pause");
       if (paused || over) {
-        element('result-title').textContent = paused ? '飞行暂停' : score > recordAtStart ? '新纪录！' : '飞行结束';
-        element('result-detail').textContent = paused ? '准备好后，继续穿越暮色。' : `本局 ${score} 分 · 最高 ${best} 分`;
-        element('resume-text').textContent = paused ? '继续飞行' : '再飞一次';
+        element('result-title').textContent = paused ? t("Flight paused") : score > recordAtStart ? t("New best!") : t("Flight over");
+        element('result-detail').textContent = paused ? t("Resume your flight when you're ready.") : t("Score {0} · Best {1}", score, best);
+        element('resume-text').textContent = paused ? t("Resume flying") : t("Fly again");
       }
     }
 
@@ -906,6 +920,10 @@
     layoutCanvas();
     new ResizeObserver(layoutCanvas).observe(stage);
     requestAnimationFrame(frame);
+    document.addEventListener("game-language-change", () => {
+      updateSoundButton();
+      setState(state);
+    });
   </script>
 </body>
 </html>

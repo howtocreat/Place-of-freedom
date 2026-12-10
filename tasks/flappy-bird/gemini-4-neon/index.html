@@ -1,14 +1,23 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>云端飞鸟 · Classic Flappy Bird</title>
+  <title data-zh='{"text0":"云端飞鸟 · Classic Flappy Bird"}'>Cloudwing · Classic Flappy Bird</title>
   <link rel="stylesheet" href="css/style.css">
+  <style>
+    #language-toggle {
+      min-height: 34px; padding: 5px 9px; border: 1px solid currentColor;
+      border-radius: 6px; background: transparent; color: inherit;
+      cursor: pointer; font: 600 12px/1.2 system-ui, sans-serif; white-space: nowrap;
+    }
+    #language-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+    .has-language-toggle { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  </style>
 </head>
 <body>
   <main class="app-shell">
-    <section class="stage-frame" id="stageFrame" aria-label="管道小鸟游戏画面">
+    <section class="stage-frame" id="stageFrame" aria-label="Flappy Bird playfield" data-zh='{"aria-label":"管道小鸟游戏画面"}'>
       <canvas id="gameCanvas" class="game-canvas" width="400" height="640"></canvas>
 
       <!-- Top HUD -->
@@ -16,31 +25,32 @@
         <div class="hud-left">
           <div class="status-pill" id="modeStatusPill">
             <span class="pill-dot"></span>
-            <span id="hudModeLabel">经典</span>
+            <span id="hudModeLabel" data-zh='{"text0":"经典"}'>Classic</span>
             <span class="pill-sep">·</span>
-            <span>最佳 <strong id="hudBestValue">0</strong></span>
+            <span data-zh='{"text0":"最佳"}'>Best <strong id="hudBestValue">0</strong></span>
           </div>
         </div>
 
-        <div class="hud-actions" data-ui-control>
+        <div class="hud-actions has-language-toggle" data-ui-control>
+        <button type="button" id="language-toggle" lang="zh-CN" title="Switch to Simplified Chinese">简体中文</button>
           <button
             type="button"
             class="icon-btn"
             id="themeBtn"
-            title="切换天色（自动/晴昼/暮金/星夜/晨曦）"
-            aria-label="切换天色"
-          >
+            title="Change sky (Auto / Daylight / Dusk / Night / Dawn)"
+            aria-label="Change sky"
+           data-zh='{"title":"切换天色（自动/晴昼/暮金/星夜/晨曦）","aria-label":"切换天色"}'>
             <span class="icon-glyph" id="themeIcon" aria-hidden="true"></span>
-            <span class="btn-tiny-tag" id="themeTag">自动</span>
+            <span class="btn-tiny-tag" id="themeTag" data-zh='{"text0":"自动"}'>Auto</span>
           </button>
 
           <button
             type="button"
             class="icon-btn"
             id="muteBtn"
-            title="开关音效 (M)"
-            aria-label="开关音效"
-          >
+            title="Toggle sound (M)"
+            aria-label="Toggle sound"
+           data-zh='{"title":"开关音效 (M)","aria-label":"开关音效"}'>
             <span class="icon-glyph" id="muteIcon" aria-hidden="true"></span>
           </button>
 
@@ -48,9 +58,9 @@
             type="button"
             class="icon-btn hidden"
             id="pauseBtn"
-            title="暂停/继续 (P)"
-            aria-label="暂停游戏"
-          >
+            title="Pause or resume (P)"
+            aria-label="Pause game"
+           data-zh='{"title":"暂停/继续 (P)","aria-label":"暂停游戏"}'>
             <span class="icon-glyph" id="pauseIcon" aria-hidden="true"></span>
           </button>
         </div>
@@ -62,63 +72,63 @@
       <!-- Menu Overlay -->
       <div class="overlay overlay-menu" id="menuOverlay">
         <div class="title-block">
-          <div class="title-kicker">CLASSIC ARCADE</div>
-          <h1 class="game-title">云端飞鸟</h1>
+          <div class="title-kicker" data-zh='{"text0":"CLASSIC ARCADE"}'>经典街机</div>
+          <h1 class="game-title" data-zh='{"text0":"云端飞鸟"}'>Cloudwing</h1>
         </div>
 
         <div class="menu-card" data-ui-control>
           <div class="card-section">
             <div class="section-row">
-              <span class="section-label">难度模式</span>
-              <span class="mode-desc" id="modeSubtitle">原味手感 · 黄金比例</span>
+              <span class="section-label" data-zh='{"text0":"难度模式"}'>Difficulty</span>
+              <span class="mode-desc" id="modeSubtitle" data-zh='{"text0":"原味手感 · 黄金比例"}'>Classic feel · Original proportions</span>
             </div>
-            <div class="segmented" id="modeSelector" role="radiogroup" aria-label="选择难度模式">
-              <button type="button" class="seg-btn" data-mode="relax">休闲</button>
-              <button type="button" class="seg-btn is-active" data-mode="classic">经典</button>
-              <button type="button" class="seg-btn" data-mode="master">大师</button>
+            <div class="segmented" id="modeSelector" role="radiogroup" aria-label="Choose difficulty" data-zh='{"aria-label":"选择难度模式"}'>
+              <button type="button" class="seg-btn" data-mode="relax" data-zh='{"text0":"休闲"}'>Casual</button>
+              <button type="button" class="seg-btn is-active" data-mode="classic" data-zh='{"text0":"经典"}'>Classic</button>
+              <button type="button" class="seg-btn" data-mode="master" data-zh='{"text0":"大师"}'>Master</button>
             </div>
           </div>
 
           <div class="card-section">
             <div class="section-row">
-              <span class="section-label">选择羽色</span>
-              <span class="mode-desc" id="skinNameLabel">晨光金雀</span>
+              <span class="section-label" data-zh='{"text0":"选择羽色"}'>Feather color</span>
+              <span class="mode-desc" id="skinNameLabel" data-zh='{"text0":"晨光金雀"}'>Golden Finch</span>
             </div>
-            <div class="skin-picker" id="skinPicker" role="radiogroup" aria-label="选择小鸟羽色"></div>
+            <div class="skin-picker" id="skinPicker" role="radiogroup" aria-label="Choose feather color" data-zh='{"aria-label":"选择小鸟羽色"}'></div>
           </div>
 
           <button type="button" class="primary-btn" id="startBtn">
             <span class="btn-play-tri" aria-hidden="true"></span>
-            <span>开始飞行</span>
+            <span data-zh='{"text0":"开始飞行"}'>Start flying</span>
           </button>
 
-          <div class="control-hint">点击画面 · 空格 / ↑ / W 振翅 · P 暂停 · M 静音</div>
+          <div class="control-hint" data-zh='{"text0":"点击画面 · 空格 / ↑ / W 振翅 · P 暂停 · M 静音"}'>Tap the screen · Space / ↑ / W to flap · P to pause · M to mute</div>
         </div>
       </div>
 
       <!-- Get Ready Overlay -->
       <div class="overlay overlay-ready hidden" id="readyOverlay">
         <div class="ready-banner">
-          <div class="ready-title">准备起飞</div>
-          <div class="ready-sub">轻点屏幕或按空格振翅穿梭管道</div>
+          <div class="ready-title" data-zh='{"text0":"准备起飞"}'>Ready to fly</div>
+          <div class="ready-sub" data-zh='{"text0":"轻点屏幕或按空格振翅穿梭管道"}'>Tap the screen or press Space to flap through the pipes</div>
         </div>
 
         <div class="tap-cue">
           <div class="tap-ring"></div>
-          <div class="tap-pill">点击 / SPACE 起飞</div>
+          <div class="tap-pill" data-zh='{"text0":"点击 / SPACE 起飞"}'>Tap / Space to fly</div>
         </div>
       </div>
 
       <!-- Pause Overlay -->
       <div class="overlay overlay-modal hidden" id="pauseOverlay" data-ui-control>
         <div class="board-card pause-card">
-          <h2 class="board-heading">游戏已暂停</h2>
-          <p class="pause-sub">随时按 P 或空格继续飞行</p>
+          <h2 class="board-heading" data-zh='{"text0":"游戏已暂停"}'>Paused</h2>
+          <p class="pause-sub" data-zh='{"text0":"随时按 P 或空格继续飞行"}'>Press P or Space to resume</p>
           <div class="modal-actions">
-            <button type="button" class="primary-btn" id="resumeBtn">继续飞行</button>
+            <button type="button" class="primary-btn" id="resumeBtn" data-zh='{"text0":"继续飞行"}'>Resume flying</button>
             <div class="secondary-row">
-              <button type="button" class="secondary-btn" id="pauseRestartBtn">重新开始</button>
-              <button type="button" class="secondary-btn" id="pauseMenuBtn">返回主菜单</button>
+              <button type="button" class="secondary-btn" id="pauseRestartBtn" data-zh='{"text0":"重新开始"}'>Restart</button>
+              <button type="button" class="secondary-btn" id="pauseMenuBtn" data-zh='{"text0":"返回主菜单"}'>Main menu</button>
             </div>
           </div>
         </div>
@@ -127,25 +137,25 @@
       <!-- Game Over Scoreboard Overlay -->
       <div class="overlay overlay-modal hidden" id="gameOverOverlay" data-ui-control>
         <div class="board-card gameover-card">
-          <div class="gameover-ribbon">本局结束</div>
+          <div class="gameover-ribbon" data-zh='{"text0":"本局结束"}'>Game over</div>
 
           <div class="scoreboard-grid">
             <div class="medal-panel">
-              <span class="stat-label">荣誉徽章</span>
-              <div class="medal-slot" id="medalSlot" aria-label="本局徽章"></div>
-              <span class="medal-caption" id="medalCaption">10分获青铜徽章</span>
+              <span class="stat-label" data-zh='{"text0":"荣誉徽章"}'>Medal</span>
+              <div class="medal-slot" id="medalSlot" aria-label="Medal earned" data-zh='{"aria-label":"本局徽章"}'></div>
+              <span class="medal-caption" id="medalCaption" data-zh='{"text0":"10分获青铜徽章"}'>Score 10 for a bronze medal</span>
             </div>
 
             <div class="stats-panel">
               <div class="stat-block">
-                <span class="stat-label">本次得分</span>
+                <span class="stat-label" data-zh='{"text0":"本次得分"}'>Score</span>
                 <span class="stat-value" id="finalScoreValue">0</span>
               </div>
               <div class="stat-divider"></div>
               <div class="stat-block">
-                <span class="stat-label">
-                  历史最佳
-                  <span class="new-badge hidden" id="newBestBadge">NEW</span>
+                <span class="stat-label" data-zh='{"text0":"历史最佳"}'>
+                  Personal best
+                  <span class="new-badge hidden" id="newBestBadge" data-zh='{"text0":"NEW"}'>新纪录</span>
                 </span>
                 <span class="stat-value stat-best" id="finalBestValue">0</span>
               </div>
@@ -153,16 +163,17 @@
           </div>
 
           <div class="modal-actions">
-            <button type="button" class="primary-btn" id="restartBtn">再来一局</button>
-            <button type="button" class="secondary-btn" id="gameOverMenuBtn">切换模式 / 主菜单</button>
+            <button type="button" class="primary-btn" id="restartBtn" data-zh='{"text0":"再来一局"}'>Try again</button>
+            <button type="button" class="secondary-btn" id="gameOverMenuBtn" data-zh='{"text0":"切换模式 / 主菜单"}'>Change mode / Main menu</button>
           </div>
 
-          <div class="restart-tip">按 空格 / Enter 快速重开</div>
+          <div class="restart-tip" data-zh='{"text0":"按 空格 / Enter 快速重开"}'>Press Space or Enter to restart</div>
         </div>
       </div>
     </section>
   </main>
 
+  <script src="i18n.js"></script>
   <script src="js/engine.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/renderer.js"></script>

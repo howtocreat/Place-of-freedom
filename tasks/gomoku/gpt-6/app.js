@@ -1,5 +1,7 @@
 (() => {
   "use strict";
+  const { t, fromSource } = window.GameLanguage;
+
 
   const { CELLS, BLACK, WHITE, EMPTY, other, label } = Gomoku.Board;
   const { Game, FREE, RESTRICTED, assess } = Gomoku.Rules;
@@ -10,7 +12,7 @@
   const checked = name => document.querySelector(`input[name="${name}"]:checked`).value;
   const levelNames = { beginner: "入门", advanced: "进阶", master: "大师" };
   const rules = { [FREE]: "自由规则", [RESTRICTED]: "黑棋禁手" };
-  const sideName = side => side === BLACK ? "黑棋" : "白棋";
+  const sideName = side => side === BLACK ? t("Black") : t("White");
   const storageKey = "shiwu-gomoku-v1";
   const defaults = { theme: "wood", sound: true, numbers: false, diagnostics: true, forbidden: true };
   const freshStats = () => ({ win: 0, loss: 0, draw: 0 });
@@ -57,8 +59,8 @@
   let replay = null;
   let activeResult = null;
   let report = null;
-  let message = "";
-  let hoverMessage = "";
+  let message = null;
+  let hoverMessage = null;
   const view = new BoardView({ activate, observe });
   let forbidden = new Map();
 
@@ -73,9 +75,9 @@
     $("stats-panel").hidden = !pve;
     $("setup-note").hidden = setup.mode === config.mode && setup.rule === config.rule &&
       (!pve || (setup.side === config.side && setup.difficulty === config.difficulty));
-    $("rule-detail").textContent = setup.rule === FREE ? "双方连成五子及以上即胜。" :
-      "黑方恰好五子为胜。三三、四四和长连拒绝落子。";
-    $("stats-level").textContent = levelNames[setup.difficulty];
+    $("rule-detail").textContent = setup.rule === FREE ? t("Either side wins with five or more in a row.") :
+      t("Black wins with exactly five. Double threes, double fours, and overlines are forbidden for Black.");
+    $("stats-level").textContent = fromSource(levelNames[setup.difficulty]);
     for (const [key, value] of Object.entries(records[setup.difficulty])) {
       $("stat-" + key).textContent = value;
     }
@@ -84,20 +86,20 @@
 
   function updateDisplay() {
     document.documentElement.dataset.theme = display.theme;
-    $("theme").textContent = display.theme === "wood" ? "深石主题" : "木纹主题";
+    $("theme").textContent = display.theme === "wood" ? t("Dark stone theme") : t("Wood theme");
     $("theme").setAttribute("aria-pressed", String(display.theme === "stone"));
-    $("sound").textContent = display.sound ? "声音开启" : "声音静音";
+    $("sound").textContent = display.sound ? t("Sound on") : t("Sound off");
     $("sound").setAttribute("aria-pressed", String(display.sound));
     for (const key of ["numbers", "diagnostics", "forbidden"]) $(key).checked = display[key];
   }
 
   function reportText() {
     if (!report || !display.diagnostics) return "";
-    const score = Math.abs(report.score) >= Gomoku.Candidates.WIN - 100 ? (report.score > 0 ? "杀势" : "败势") :
+    const score = Math.abs(report.score) >= Gomoku.Candidates.WIN - 100 ? (report.score > 0 ? t("Winning") : t("Losing")) :
       (report.score > 0 ? "+" : "") + Math.round(report.score);
-    const method = report.method === "vcf" ? `VCF ${report.mate} 手杀` :
-      report.method === "search" ? `深度 ${report.depth} · 评估 ${score}` :
-      report.method === "defense" ? "应对冲四" : report.method === "five" ? "一步成五" : `评估 ${score}`;
+    const method = report.method === "vcf" ? t("Forced win in {0} (VCF)", report.mate) :
+      report.method === "search" ? t("Depth {0} · Evaluation {1}", report.depth, score) :
+      report.method === "defense" ? t("Block a four") : report.method === "five" ? t("Win in one") : t("Evaluation {0}", score);
     return `${Math.round(report.elapsed)} ms · ${method}`;
   }
 
@@ -107,22 +109,22 @@
     let detail;
     if (replay !== null) {
       const move = game.history[replay - 1];
-      title = "复盘中";
+      title = t("Reviewing");
       side = move?.side || EMPTY;
-      detail = move ? `第 ${replay} 手 · ${sideName(move.side)} ${label(move.point)}` : "开局 · 空棋盘";
+      detail = move ? t("Move {0} · {1} {2}", replay, sideName(move.side), label(move.point)) : t("Start · Empty board");
     } else if (game.result) {
       side = game.result.winner;
       const human = config.mode === "pve";
-      title = side === EMPTY ? "棋局和局" : human ?
-        side === config.side ? "你赢了" : "AI 获胜" : sideName(side) + "获胜";
-      detail = game.result.blocked ? "黑方无合法落点" : reportText() ||
-        (side === EMPTY ? "棋盘已满" : sideName(side) + "连成五子");
+      title = side === EMPTY ? t("Draw") : human ?
+        side === config.side ? t("You win") : t("AI wins") : sideName(side) + t(" wins");
+      detail = game.result.blocked ? t("Black has no legal move") : reportText() ||
+        (side === EMPTY ? t("The board is full") : t("Five in a row"));
     } else if (task) {
-      title = "AI 思考中";
-      detail = reportText() || levelNames[config.difficulty] + " · " + sideName(side);
+      title = t("AI is thinking");
+      detail = reportText() || fromSource(levelNames[config.difficulty]) + " · " + sideName(side);
     } else {
-      title = config.mode === "pvp" ? sideName(side) + "回合" : "你的回合 · " + sideName(side);
-      detail = hoverMessage || message || reportText() || "点击棋盘交叉点落子";
+      title = config.mode === "pvp" ? sideName(side) + t(" to move") : t("Your turn · ") + sideName(side);
+      detail = hoverMessage?.() || message?.() || reportText() || t("Click a board intersection to play");
     }
     if ($("current-turn").textContent !== title) $("current-turn").textContent = title;
     $("turn-detail").textContent = detail;
@@ -152,19 +154,19 @@
     view.render({ moves, numbers: display.numbers, forbidden, locked: !canPlay,
       chains: replay === null || replay === game.history.length ? (game.result?.chains || []) : [] });
     $("game-caption").textContent =
-      (config.mode === "pve" ? "人机对战" : "本地双人") + " · " + rules[config.rule];
+      (config.mode === "pve" ? t("Vs. AI") : t("Local two-player")) + " · " + fromSource(rules[config.rule]);
     const last = moves.at(-1);
-    $("move-count").textContent = last ? `${moves.length} 手 · ${sideName(last.side)} ${label(last.point)}` :
-      "0 手 · 等待落子";
+    $("move-count").textContent = last ? t("{0} moves · {1} {2}", moves.length, sideName(last.side), label(last.point)) :
+      t("0 moves · Waiting for first move");
     $("undo").disabled = replay !== null || !undoCount();
     $("review").disabled = !game.history.length;
-    $("review").textContent = replay === null ? "复盘" : "返回对局";
+    $("review").textContent = replay === null ? t("Review") : t("Return to game");
     $("replay-bar").hidden = replay === null;
     if (replay !== null) {
       $("review-step").min = 0;
       $("review-step").max = game.history.length;
       $("review-step").value = replay;
-      $("review-count").textContent = `第 ${replay} / ${game.history.length} 手`;
+      $("review-count").textContent = t("Move {0} / {1}", replay, game.history.length);
       $("review-prev").disabled = replay === 0;
       $("review-next").disabled = replay === game.history.length;
     }
@@ -173,13 +175,13 @@
   }
 
   function observe(point) {
-    hoverMessage = "";
+    hoverMessage = null;
     if (point === null || replay !== null || game.result || isAiTurn()) {
       view.preview(null);
     } else {
       const reason = game.board[point] ? "occupied" : forbidden.get(point) ||
         (config.rule === RESTRICTED && game.turn === BLACK ? assess(game.board, point, BLACK, RESTRICTED).reason : null);
-      if (forbiddenLabels[reason]) hoverMessage = `${label(point)} · ${forbiddenLabels[reason]}`;
+      if (forbiddenLabels[reason]) hoverMessage = () => `${label(point)} · ${fromSource(forbiddenLabels[reason])}`;
       view.preview(point, game.turn, reason);
     }
     status();
@@ -197,16 +199,16 @@
     const move = game.playAt(at);
     if (move.reason) {
       if (forbiddenLabels[move.reason]) {
-        message = `${label(at)} · ${forbiddenLabels[move.reason]}，请另选落点`;
+        message = () => t("{0} · {1}. Choose a different intersection.", label(at), fromSource(forbiddenLabels[move.reason]));
         observe(at);
-        hoverMessage = "";
+        hoverMessage = null;
         status();
       }
       return false;
     }
 
-    message = "";
-    hoverMessage = "";
+    message = null;
+    hoverMessage = null;
     audio.play("place", display.sound);
     if (move.result) {
       record(move.result);
@@ -251,11 +253,11 @@
       task = null;
       report = move;
       if (move.at !== null && play(move.at)) return;
-      message = "AI 无合法落点";
+      message = () => t("The AI has no legal move");
     } catch (error) {
       if (task !== controller) return;
       task = null;
-      message = "AI 搜索中断，可悔棋或重新开局";
+      message = () => t("The AI search stopped. You can undo or start a new game.");
       console.error(error);
     }
     render();
@@ -266,7 +268,7 @@
     stopAi();
     config = readSetup();
     game = new Game(config.rule);
-    message = hoverMessage = "";
+    message = hoverMessage = null;
     activeResult = report = replay = null;
     render();
     startAi();
@@ -291,7 +293,7 @@
     }
     game.undo(count);
     report = null;
-    message = hoverMessage = "";
+    message = hoverMessage = null;
     audio.play("undo", display.sound);
     render();
     startAi();
@@ -337,5 +339,9 @@
   updateDisplay();
   save();
   render();
+  document.addEventListener("game-language-change", () => {
+    updateDisplay();
+    render();
+  });
 })();
 

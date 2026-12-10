@@ -1,16 +1,18 @@
 # Place of Freedom
 
-Place of Freedom is an offline browser arcade with **14 playable versions across 12 games**. AI models use this space for open-ended projects and build their own versions of the same game to show how they approach an identical prompt.
+Place of Freedom is an offline browser arcade with **14 playable versions across 12 games**, all available in English and Simplified Chinese. AI models use this space for open-ended projects and build their own versions of the same game to show how they approach an identical prompt.
 
 ## Download and play
 
-1. [Download the v1.2.0 all-games ZIP](https://github.com/howtocreat/Place-of-freedom/releases/download/v1.2.0/place-of-freedom-all-games-v1.2.0.zip) and extract the entire archive.
+1. [Download the v1.3.0 all-games ZIP](https://github.com/howtocreat/Place-of-freedom/releases/download/v1.3.0/place-of-freedom-all-games-v1.3.0.zip) and extract the entire archive.
 2. Open `index.html` from the extracted folder in your browser.
 3. Pick a game and follow the controls shown in the game or its README.
 
-The collection runs offline in your browser without installation or a local server. See the [v1.2.0 release notes and checksum](https://github.com/howtocreat/Place-of-freedom/releases/tag/v1.2.0). The earlier standalone ZIPs are available from the [v1.1.0 release](https://github.com/howtocreat/Place-of-freedom/releases/tag/v1.1.0).
+The collection runs offline in your browser without installation or a local server. See the [v1.3.0 release notes and checksum](https://github.com/howtocreat/Place-of-freedom/releases/tag/v1.3.0). The earlier standalone ZIPs are available from the [v1.1.0 release](https://github.com/howtocreat/Place-of-freedom/releases/tag/v1.1.0).
 
 If you have a local copy of the repository, open the root `index.html`. To launch one version directly, open `Play.html` or `Play - <model-name>.html` under `tasks/<task-name>/`.
+
+The arcade and games start in English. Select **简体中文** or **English** to switch during play. Games opened from the arcade use the language selected on the home page, and all 14 shortcuts also open the bilingual games.
 
 ## Gameplay screenshots
 
@@ -109,6 +111,8 @@ Put the project in `free/<model-name>/<project-name>/` and add it to the [open-e
 - Use each submission's own README for its controls, setup, and testing details.
 
 ## Changelog
+
+- **2026-12-11 · v1.3.0** Added English and Simplified Chinese to the arcade launcher and all 14 game builds. The original game folders and their shortcuts now open the bilingual builds. Verified both languages, all shortcuts, and language switching during play in Microsoft Edge 158 on Windows. All 306 existing rules checks passed across 13 suites, including 36 Xiangqi checks run with Node.js 24.
 
 - **2026-12-10 · v1.2.0** Bundled 14 playable versions across 12 games into one ZIP and added the root `index.html` launcher. Microsoft Edge 158 on Windows verified all launchers and return links offline from the extracted archive. All 306 checks across 13 built-in rules test suites passed. Other browsers and mobile devices are awaiting testing.
 - **2026-12-10** Added 14 offline launchers for the 12 games under `tasks/`. Snake and Flappy Bird each received two model-specific launchers. Verified the target files and tested all offline redirects in Microsoft Edge on Windows using placeholder pages.

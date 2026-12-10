@@ -4,9 +4,11 @@ Version **1.0.0** is an offline browser game written in HTML, CSS, and JavaScrip
 
 ## Play
 
+The game starts in English. Select **简体中文** or **English** in the game header to switch languages during play.
+
 1. Keep the game files together and open `index.html` in a browser.
 2. Choose Classic or Challenge. Use the arrow keys, WASD, or on-screen direction buttons.
-3. Use **开始** (Start), **暂停** (Pause), **继续** (Resume), and **重开** (Restart). Switching tabs pauses the game until you resume.
+3. Use **Start**, **Pause**, **Resume**, and **Restart**. Switching tabs pauses the game until you resume.
 4. Use the sound toggle to control effects. Web Audio starts after the first player interaction.
 
 The 20 × 20 board starts with the snake head at row 10, column 10, moving right from a body that extends two spaces left. The first food is at row 10, column 13. Later food is placed uniformly in free squares.

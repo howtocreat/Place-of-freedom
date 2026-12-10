@@ -1,5 +1,7 @@
 # 余烬 · Breakout
 
+游戏默认使用英语。点击游戏界面上方的「简体中文」或「English」可随时切换语言。
+
 双击 [index.html](index.html) 即可离线游玩。将整个作品目录放在本机，浏览器通过 `file://` 加载其中的 HTML、CSS 和 JavaScript。
 
 ## 玩法

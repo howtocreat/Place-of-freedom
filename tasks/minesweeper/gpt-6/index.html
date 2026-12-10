@@ -1,11 +1,12 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
-  <title>扫雷 · Minesweeper</title>
+  <title data-zh='{"text0":"扫雷 · Minesweeper"}'>Minesweeper</title>
   <link rel="stylesheet" href="styles.css">
+  <script src="i18n.js" defer></script>
   <script defer src="rules.js"></script>
   <script defer src="game.js"></script>
 </head>
@@ -14,89 +15,90 @@
     <header class="masthead">
       <div class="identity">
         <span class="emblem" aria-hidden="true"><span class="glyph glyph-mine"></span></span>
-        <h1>扫雷</h1>
+        <h1 data-zh='{"text0":"扫雷"}'>Minesweeper</h1>
       </div>
-      <div class="utilities">
-        <button type="button" id="theme" class="utility" aria-label="现代主题" aria-pressed="false" title="切换至现代主题">
-          <span class="theme-icon" aria-hidden="true"></span><span id="theme-label">复古</span>
+      <div class="utilities has-language-toggle">
+        <button type="button" id="language-toggle" lang="zh-CN" title="Switch to Simplified Chinese">简体中文</button>
+        <button type="button" id="theme" class="utility" aria-label="Modern theme" aria-pressed="false" title="Switch to modern theme" data-zh='{"aria-label":"现代主题","title":"切换至现代主题"}'>
+          <span class="theme-icon" aria-hidden="true"></span><span id="theme-label" data-zh='{"text0":"复古"}'>Retro</span>
         </button>
-        <button type="button" id="sound" class="utility" aria-pressed="false" aria-label="静音">
-          <span class="sound-icon" aria-hidden="true"></span><span id="sound-label">音效开</span>
+        <button type="button" id="sound" class="utility" aria-pressed="false" aria-label="Mute" data-zh='{"aria-label":"静音"}'>
+          <span class="sound-icon" aria-hidden="true"></span><span id="sound-label" data-zh='{"text0":"音效开"}'>Sound on</span>
         </button>
       </div>
     </header>
 
     <div class="layout">
-      <section class="console" aria-label="扫雷游戏">
+      <section class="console" aria-label="Minesweeper game" data-zh='{"aria-label":"扫雷游戏"}'>
         <div class="settings">
-          <div class="segmented" role="group" aria-label="难度">
-            <button type="button" data-level="beginner" aria-pressed="true">初级</button>
-            <button type="button" data-level="intermediate" aria-pressed="false">中级</button>
-            <button type="button" data-level="expert" aria-pressed="false">高级</button>
-            <button type="button" data-level="custom" aria-pressed="false">自定义</button>
+          <div class="segmented" role="group" aria-label="Difficulty" data-zh='{"aria-label":"难度"}'>
+            <button type="button" data-level="beginner" aria-pressed="true" data-zh='{"text0":"初级"}'>Beginner</button>
+            <button type="button" data-level="intermediate" aria-pressed="false" data-zh='{"text0":"中级"}'>Intermediate</button>
+            <button type="button" data-level="expert" aria-pressed="false" data-zh='{"text0":"高级"}'>Expert</button>
+            <button type="button" data-level="custom" aria-pressed="false" data-zh='{"text0":"自定义"}'>Custom</button>
           </div>
-          <span id="dimensions" class="dimensions">9 × 9 · 10 雷</span>
+          <span id="dimensions" class="dimensions" data-zh='{"text0":"9 × 9 · 10 雷"}'>9 × 9 · 10 mines</span>
         </div>
 
         <form class="custom-form" id="custom-form" novalidate hidden>
-          <label>宽 <input id="custom-width" type="number" min="9" max="30" step="1" value="9"></label>
-          <label>高 <input id="custom-height" type="number" min="9" max="24" step="1" value="9"></label>
-          <label>雷数 <input id="custom-mines" type="number" min="1" max="80" step="1" value="10" aria-describedby="custom-hint"></label>
-          <button type="submit" class="apply">开局</button>
+          <label data-zh='{"text0":"宽"}'>Width <input id="custom-width" type="number" min="9" max="30" step="1" value="9"></label>
+          <label data-zh='{"text0":"高"}'>Height <input id="custom-height" type="number" min="9" max="24" step="1" value="9"></label>
+          <label data-zh='{"text0":"雷数"}'>Mines <input id="custom-mines" type="number" min="1" max="80" step="1" value="10" aria-describedby="custom-hint"></label>
+          <button type="submit" class="apply" data-zh='{"text0":"开局"}'>Start</button>
           <span class="custom-hint" id="custom-hint"></span>
         </form>
 
         <div class="machine">
           <div class="dashboard">
             <div class="meter">
-              <span class="meter-label">剩余雷数</span>
-              <div class="display" id="mine-display" role="img" aria-label="剩余雷数 10"></div>
+              <span class="meter-label" data-zh='{"text0":"剩余雷数"}'>Mines left</span>
+              <div class="display" id="mine-display" role="img" aria-label="10 mines left" data-zh='{"aria-label":"剩余雷数 10"}'></div>
             </div>
-            <button id="reset" type="button" class="reset" aria-label="重新开局" title="重新开局" data-face="ready">
+            <button id="reset" type="button" class="reset" aria-label="Restart" title="Restart" data-face="ready" data-zh='{"aria-label":"重新开局","title":"重新开局"}'>
               <span class="face" aria-hidden="true">
                 <span class="eye eye-left"></span><span class="eye eye-right"></span><span class="mouth"></span>
               </span>
             </button>
             <div class="meter">
-              <span class="meter-label">用时 / 秒</span>
-              <div class="display" id="time-display" role="img" aria-label="用时 0 秒"></div>
+              <span class="meter-label" data-zh='{"text0":"用时 / 秒"}'>Time / seconds</span>
+              <div class="display" id="time-display" role="img" aria-label="Elapsed time: 0 seconds" data-zh='{"aria-label":"用时 0 秒"}'></div>
             </div>
           </div>
 
           <div class="field">
             <div class="board-scroll" id="board-scroll">
-              <div class="board" id="board" role="group" aria-label="扫雷棋盘"></div>
+              <div class="board" id="board" role="group" aria-label="Minesweeper grid" data-zh='{"aria-label":"扫雷棋盘"}'></div>
             </div>
           </div>
 
-          <div class="status" id="status" role="status"><span class="indicator"></span><span id="status-text">翻开任意格开始</span></div>
+          <div class="status" id="status" role="status"><span class="indicator"></span><span id="status-text" data-zh='{"text0":"翻开任意格开始"}'>Reveal any cell to start</span></div>
         </div>
 
         <div class="play-tools">
-          <div class="segmented mode" role="group" aria-label="操作模式">
-            <button type="button" data-mode="reveal" aria-pressed="true"><span class="open-icon" aria-hidden="true"></span>翻开</button>
-            <button type="button" data-mode="flag" aria-pressed="false"><span class="glyph glyph-flag" aria-hidden="true"></span>插旗</button>
+          <div class="segmented mode" role="group" aria-label="Input mode" data-zh='{"aria-label":"操作模式"}'>
+            <button type="button" data-mode="reveal" aria-pressed="true" data-zh='{"text0":"翻开"}'><span class="open-icon" aria-hidden="true"></span>Reveal</button>
+            <button type="button" data-mode="flag" aria-pressed="false" data-zh='{"text0":"插旗"}'><span class="glyph glyph-flag" aria-hidden="true"></span>Flag</button>
           </div>
-          <label class="questions"><input type="checkbox" id="questions" checked>问号标记</label>
+          <label class="questions" data-zh='{"text0":"问号标记"}'><input type="checkbox" id="questions" checked>Question mark</label>
         </div>
       </section>
 
       <aside class="sidebar">
         <section class="side-card">
-          <h2>最佳用时</h2>
+          <h2 data-zh='{"text0":"最佳用时"}'>Best times</h2>
           <dl class="records">
-            <div><dt>初级</dt><dd id="best-beginner">—</dd></div>
-            <div><dt>中级</dt><dd id="best-intermediate">—</dd></div>
-            <div><dt>高级</dt><dd id="best-expert">—</dd></div>
+            <div><dt data-zh='{"text0":"初级"}'>Beginner</dt><dd id="best-beginner">—</dd></div>
+            <div><dt data-zh='{"text0":"中级"}'>Intermediate</dt><dd id="best-intermediate">—</dd></div>
+            <div><dt data-zh='{"text0":"高级"}'>Expert</dt><dd id="best-expert">—</dd></div>
           </dl>
         </section>
         <section class="side-card guide">
-          <h2>玩法</h2>
-          <p>翻开所有安全格即可获胜。数字表示周围八格中的雷数。</p>
+          <h2 data-zh='{"text0":"玩法"}'>How to play</h2>
+          <p data-zh='{"text0":"翻开所有安全格即可获胜。数字表示周围八格中的雷数。"}'>Reveal every safe cell to win. The numbers show how many mines touch each cell.</p>
           <dl>
-            <div><dt>翻开与标记</dt><dd>左键翻开，右键标记。触屏可切换操作模式。</dd></div>
-            <div><dt>快速扫雷</dt><dd>旗数与数字相等时，双击、中键或同时按左右键可翻开周围格。触屏轻点已翻开的数字。</dd></div>
-            <div><dt>键盘</dt><dd><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> 移动，<kbd>Enter</kbd> 操作，<kbd>F</kbd> 标记。</dd></div>
+            <div><dt data-zh='{"text0":"翻开与标记"}'>Reveal and mark</dt><dd data-zh='{"text0":"左键翻开，右键标记。触屏可切换操作模式。"}'>Left-click to reveal and right-click to mark. On touchscreens, switch input modes.</dd></div>
+            <div><dt data-zh='{"text0":"快速扫雷"}'>Reveal neighbors</dt><dd data-zh='{"text0":"旗数与数字相等时，双击、中键或同时按左右键可翻开周围格。触屏轻点已翻开的数字。"}'>When the flag count matches the number, double-click, middle-click, or press both mouse buttons to reveal neighbors. On touchscreens, tap the revealed number.</dd></div>
+            <div><dt data-zh='{"text0":"键盘"}'>Keyboard</dt><dd data-zh='{"text0":"移动，","text1":"操作，","text2":"标记。"}'><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> to move, <kbd>Enter</kbd> to act, <kbd>F</kbd> to mark.</dd></div>
           </dl>
         </section>
       </aside>

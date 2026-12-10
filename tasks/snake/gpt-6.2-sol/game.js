@@ -1,5 +1,7 @@
 (() => {
   'use strict';
+  const { t, fromSource } = window.GameLanguage;
+
 
   const { SIZE, createGame, queueTurn, step, cellIndex } = window.NeonSnake;
   const KEYS = new Map([
@@ -75,6 +77,7 @@
 
   let game = createGame();
   let phase = 'ready';
+  let autoPaused = false;
   let timer = null;
   let previousTiles = new Map();
 
@@ -104,18 +107,22 @@
     previousTiles = tiles;
     board.dataset.direction = game.direction;
     const head = game.snake[0];
-    const food = game.food ? `食物在第 ${game.food.row} 行第 ${game.food.col} 列。` : '';
-    board.setAttribute('aria-label', `20 × 20 棋盘。蛇头在第 ${head.row} 行第 ${head.col} 列。${food}`);
+    const food = game.food ? t(" Food is at row {0}, column {1}.", game.food.row, game.food.col) : '';
+    board.setAttribute('aria-label', t("20 × 20 board. Head at row {0}, column {1}.{2}", head.row, head.col, food));
   }
 
   function render() {
     drawBoard();
     scoreDisplay.textContent = game.score;
     bestDisplay.textContent = bestScores[game.mode];
-    if (statusDisplay.dataset.phase !== phase) {
-      statusDisplay.dataset.phase = phase;
-      statusDisplay.textContent = STATUS[phase];
-    }
+    const label = fromSource(STATUS[phase]);
+    if (statusDisplay.textContent !== label) statusDisplay.textContent = label;
+    statusDisplay.dataset.phase = phase;
+    const message = phase === 'lost' || phase === 'won' ? fromSource(RESULT_MESSAGES[game.result]) :
+      phase === 'running' ? t("Earn 10 points per food and speed up after every three.") :
+      phase === 'paused' ? (autoPaused ? t("Paused when you left the tab. Select Resume to continue.") : t("Select Resume to continue.")) :
+      t("The snake moves right when the game starts.");
+    if (messageDisplay.textContent !== message) messageDisplay.textContent = message;
     obstacleLegend.hidden = game.mode !== 'challenge';
     startButton.disabled = phase !== 'ready';
     pauseButton.disabled = phase !== 'running';
@@ -148,7 +155,6 @@
     recordBest();
     if (game.result) {
       phase = game.result === 'full' ? 'won' : 'lost';
-      messageDisplay.textContent = RESULT_MESSAGES[game.result];
     } else {
       scheduleMove();
     }
@@ -161,7 +167,6 @@
     }
 
     phase = 'running';
-    messageDisplay.textContent = '每个食物加 10 分，每吃三个加速。';
     scheduleMove();
     render();
   }
@@ -173,7 +178,7 @@
 
     clearTimer();
     phase = 'paused';
-    messageDisplay.textContent = automatic ? '离开标签页时已暂停。点击继续恢复游戏。' : '点击继续恢复游戏。';
+    autoPaused = automatic;
     render();
   }
 
@@ -182,7 +187,6 @@
     game = createGame(mode);
     bestScores[mode] = Math.max(bestScores[mode], loadBest(mode));
     phase = 'ready';
-    messageDisplay.textContent = '开始后蛇会向右移动。';
     render();
   }
 
@@ -230,4 +234,7 @@
   });
 
   render();
+  document.addEventListener("game-language-change", () => {
+    render();
+  });
 })();

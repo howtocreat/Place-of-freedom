@@ -1,5 +1,7 @@
 # 云端飞鸟 · Classic Flappy Bird (`gemini-4-neon`)
 
+游戏默认使用英语。点击游戏界面上方的「简体中文」或「English」可随时切换语言。
+
 一款纯原生 HTML5 / CSS3 / Canvas 2D 打造的精美经典管道小鸟小游戏，零外部依赖、支持双击 `index.html` 完全离线运行（`file://`）。
 
 ## 特色亮点

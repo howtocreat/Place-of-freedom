@@ -1,5 +1,7 @@
 # DUSKWING · 暮色飞行
 
+游戏默认使用英语。点击游戏界面上方的「简体中文」或「English」可随时切换语言。
+
 **Version 1.0.0**
 
 DUSKWING is a Chinese-language pixel arcade game. Keep the bird in flight and earn one point for each pair of pipes you clear. The pipes gradually move faster and leave narrower gaps as your score rises.

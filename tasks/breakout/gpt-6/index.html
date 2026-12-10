@@ -1,12 +1,13 @@
 <!doctype html>
-<html lang="zh-Hans">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#13111a">
-  <meta name="description" content="离线街机打砖块，六关接力与加速循环。">
-  <title>余烬 · Breakout</title>
+  <meta name="description" content="Offline arcade Breakout with six stages and faster repeat loops." data-zh='{"content":"离线街机打砖块，六关接力与加速循环。"}'>
+  <title data-zh='{"text0":"余烬 · Breakout"}'>Ember · Breakout</title>
   <link rel="stylesheet" href="style.css">
+  <script src="i18n.js" defer></script>
   <script defer src="paddle.js"></script>
   <script defer src="physics.js"></script>
   <script defer src="levels.js"></script>
@@ -15,61 +16,71 @@
   <script defer src="rules.js"></script>
   <script defer src="audio.js"></script>
   <script defer src="game.js"></script>
+  <style>
+    #language-toggle {
+      min-height: 34px; padding: 5px 9px; border: 1px solid currentColor;
+      border-radius: 6px; background: transparent; color: inherit;
+      cursor: pointer; font: 600 12px/1.2 system-ui, sans-serif; white-space: nowrap;
+    }
+    #language-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+    .has-language-toggle { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  </style>
 </head>
 <body>
   <main class="shell">
     <header class="masthead">
       <div class="identity">
         <div class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <h1>余烬<span>BREAKOUT</span></h1>
+        <h1 data-zh='{"text0":"余烬"}'>Ember<span>BREAKOUT</span></h1>
       </div>
-      <div class="toolbar">
-        <button id="sound" class="tool" type="button" aria-pressed="false"><span aria-hidden="true">♪</span> <b>音效开启</b></button>
-        <button id="pause" class="tool" type="button" aria-keyshortcuts="P Escape"><span aria-hidden="true">Ⅱ</span> <b>暂停</b></button>
+      <div class="toolbar has-language-toggle">
+        <button type="button" id="language-toggle" lang="zh-CN" title="Switch to Simplified Chinese">简体中文</button>
+        <button id="sound" class="tool" type="button" aria-pressed="false"><span aria-hidden="true">♪</span> <b data-zh='{"text0":"音效开启"}'>Sound on</b></button>
+        <button id="pause" class="tool" type="button" aria-keyshortcuts="P Escape"><span aria-hidden="true">Ⅱ</span> <b data-zh='{"text0":"暂停"}'>Pause</b></button>
       </div>
     </header>
 
     <div class="layout">
-      <section class="machine" aria-label="游戏区">
+      <section class="machine" aria-label="Play area" data-zh='{"aria-label":"游戏区"}'>
         <div class="display">
-          <div class="stat"><span>分数</span><strong id="score">000000</strong></div>
-          <div class="stat"><span>最高分</span><strong id="best">000000</strong></div>
-          <div class="stat life-stat"><span>剩余生命</span><strong id="lives" aria-label="3 条命">◆ ◆ ◆</strong></div>
+          <div class="stat"><span data-zh='{"text0":"分数"}'>Score</span><strong id="score">000000</strong></div>
+          <div class="stat"><span data-zh='{"text0":"最高分"}'>Best score</span><strong id="best">000000</strong></div>
+          <div class="stat life-stat"><span data-zh='{"text0":"剩余生命"}'>Lives</span><strong id="lives" aria-label="3 lives" data-zh='{"aria-label":"3 条命"}'>◆ ◆ ◆</strong></div>
         </div>
         <div class="screen">
           <div class="screen-top">
-            <span id="stage-tag">关卡 01</span>
+            <span id="stage-tag" data-zh='{"text0":"关卡 01"}'>Stage 01</span>
             <span id="combo" hidden></span>
             <span id="brick-count"></span>
           </div>
-          <canvas id="field" width="1600" height="1136" tabindex="0" aria-label="打砖块区域，使用鼠标、方向键或触屏拖动挡板"></canvas>
+          <canvas id="field" width="1600" height="1136" tabindex="0" aria-label="Breakout playfield. Move the paddle with the mouse, arrow keys, or touch." data-zh='{"aria-label":"打砖块区域，使用鼠标、方向键或触屏拖动挡板"}'></canvas>
           <div id="overlay" class="overlay">
-            <p id="overlay-note">第 1 周目 · 关卡 01</p>
-            <h2 id="overlay-title">彩虹阵</h2>
-            <button id="action" class="primary" type="button">发球 <span aria-hidden="true">↗</span></button>
+            <p id="overlay-note" data-zh='{"text0":"第 1 周目 · 关卡 01"}'>Loop 1 · Stage 01</p>
+            <h2 id="overlay-title" data-zh='{"text0":"彩虹阵"}'>Rainbow</h2>
+            <button id="action" class="primary" type="button" data-zh='{"text0":"发球"}'>Launch <span aria-hidden="true">↗</span></button>
           </div>
         </div>
         <footer class="controls">
-          <span><kbd>←</kbd> <kbd>→</kbd> / <kbd>A</kbd> <kbd>D</kbd> 或拖动挡板</span>
-          <span><kbd>Space</kbd> / 点击发球、发射激光</span>
+          <span data-zh='{"text1":"或拖动挡板"}'><kbd>←</kbd> <kbd>→</kbd> / <kbd>A</kbd> <kbd>D</kbd> or drag the paddle</span>
+          <span data-zh='{"text0":"/ 点击发球、发射激光"}'><kbd>Space</kbd> / click to launch or fire the laser</span>
         </footer>
       </section>
       <aside class="panel">
         <section aria-labelledby="levels-title">
           <div class="section-head">
-            <h2 id="levels-title">选择关卡</h2><span id="round">第 1 周目</span>
+            <h2 id="levels-title" data-zh='{"text0":"选择关卡"}'>Choose a stage</h2><span id="round" data-zh='{"text0":"第 1 周目"}'>Loop 1</span>
           </div>
           <div id="levels" class="levels"></div>
-          <p id="record" class="record">最高通关 <strong>—</strong></p>
+          <p id="record" class="record" data-zh='{"text0":"最高通关"}'>Furthest stage cleared <strong>—</strong></p>
         </section>
         <section class="capsule-panel" aria-labelledby="capsule-title">
-          <div class="section-head"><h2 id="capsule-title">道具胶囊</h2></div>
+          <div class="section-head"><h2 id="capsule-title" data-zh='{"text0":"道具胶囊"}'>Power-up capsules</h2></div>
           <div id="powers" class="powers"></div>
-          <p id="power-status" class="power-status" role="status">用挡板接住掉落胶囊</p>
+          <p id="power-status" class="power-status" role="status" data-zh='{"text0":"用挡板接住掉落胶囊"}'>Catch falling capsules with the paddle</p>
         </section>
       </aside>
     </div>
-    <noscript><p>请启用 JavaScript 运行游戏。</p></noscript>
+    <noscript><p data-zh='{"text0":"请启用 JavaScript 运行游戏。"}'>Enable JavaScript to play.</p></noscript>
   </main>
 </body>
 </html>
