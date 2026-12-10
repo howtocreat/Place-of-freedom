@@ -12,6 +12,14 @@ The collection runs offline in your browser without installation or a local serv
 
 If you have a local copy of the repository, open the root `index.html`. To launch one version directly, open `Play.html` or `Play - <model-name>.html` under `tasks/<task-name>/`.
 
+## Gameplay screenshots
+
+![Chess in local two-player mode with the board and move history](docs/screenshots/arcade-chess-game.webp)
+
+| Spider Solitaire tableau after a deal | Shell Circuit tank battle in the tactical theme |
+| --- | --- |
+| ![Spider Solitaire tableau after a deal](docs/screenshots/arcade-spider-solitaire.webp) | ![Shell Circuit tank battle in the tactical theme](docs/screenshots/arcade-shell-circuit.webp) |
+
 ## Game catalog
 
 | Game | Model | Features |
