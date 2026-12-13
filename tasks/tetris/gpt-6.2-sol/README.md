@@ -12,15 +12,16 @@ Stackline is an offline falling-block arcade game with Marathon, Sprint, and Ult
 | Sprint | Clear 40 lines at level 1. | Fastest completed run |
 | Ultra | Score as much as possible at level 1 before 2:00 elapses or you top out. | Highest final score |
 
-Select a mode and choose **Start run**. Completing a run updates that mode’s local best. Switching modes or restarting abandons the current run. If the browser blocks local storage, records and the sound setting remain available until the page is reloaded. Switching tabs or losing window focus pauses play. Resume manually when you return.
+Select a mode and press **Space** or choose **Start run**. Completing a run updates that mode’s local best. Switching modes or restarting abandons the current run. If the browser blocks local storage, records and the sound setting remain available until the page is reloaded. Switching tabs or losing window focus pauses play. Resume manually when you return.
 
 | Action | Desktop | Touch |
 | --- | --- | --- |
 | Start or resume | **Enter** or the overlay button | Overlay button |
-| Move | **← / →** | Left / Right |
-| Rotate clockwise | **↑ / X** | Rotate right |
+| Start a new run from the start or result screen | **Space** | Overlay button |
+| Move | **A / D** | Left / Right |
+| Rotate clockwise | **W / X** | Rotate right |
 | Rotate counterclockwise | **Z / Ctrl** | Rotate left |
-| Soft drop | **↓** | Soft drop |
+| Soft drop | **S** | Soft drop |
 | Hard drop | **Space** | Hard drop |
 | Hold | **C / Shift** | Hold |
 | Pause / resume | **P / Esc** | Pause / Resume |
@@ -65,6 +66,10 @@ The game and the tests both load the same dependency-free rules module. Test cov
 - Ultra was played to a **120.000 s** finish with **69 lines and 15,082 points** using a controlled browser clock. The countdown, finish overlay, and Ultra record were verified. The background browser disconnected during the separate real-time run.
 - Desktop checks exercised horizontal DAS/ARR, both rotation directions, Hold, drops, pause, and switching to another tab. The browser retained Marathon and Sprint records on reload and kept separate session bests when access to local storage threw a security error.
 - Edge touch emulation verified the touch controls at **390×844**. All touch buttons fit in both **390×844** and **320×640** viewports.
+
+### Verified on 2026-12-12
+
+- Windows Edge over `file://` verified WASD, Space to start or play again, Space to hard drop during a run, and the English and Simplified Chinese key guides. Node.js 24.24.0 passed all **31/31** rule tests.
 
 ## Known limitations
 

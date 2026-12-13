@@ -1,0 +1,58 @@
+# The Lantern Vault. A scout alternates attacks with a shield-bearing warden.
+let scout = {hp: 26, armor: 2, flasks: 1}
+let warden = {hp: 23, armor: 3, staggered: false}
+let attack_plan = ["feint", "pierce", "strike", "pierce", "strike"]
+let turn = 0
+let outcome = "in progress"
+
+fn attack(action) {
+    let power = 8
+    let ward = warden["armor"]
+    if action == "feint" {
+        warden["staggered"] = true
+        power = 5
+        emit "warden.staggered" turn
+    } elif action == "pierce" {
+        ward = 0
+        power = 9
+    }
+    let damage = max(0, power - ward)
+    warden["hp"] = max(0, warden["hp"] - damage)
+    emit "scout.hit" {action: action, damage: damage, remaining: warden["hp"]}
+}
+
+fn warden_reply() {
+    if warden["staggered"] {
+        warden["staggered"] = false
+        emit "warden.skips" turn
+        return
+    }
+    let damage = max(0, 11 - scout["armor"])
+    scout["hp"] = max(0, scout["hp"] - damage)
+    emit "warden.hit" {damage: damage, remaining: scout["hp"]}
+}
+
+while turn < len(attack_plan) and scout["hp"] > 0 and warden["hp"] > 0 {
+    emit "turn.started" turn + 1
+    if scout["hp"] <= 10 and scout["flasks"] > 0 {
+        scout["flasks"] = scout["flasks"] - 1
+        scout["hp"] = min(26, scout["hp"] + 12)
+        emit "scout.healed" scout["hp"]
+    }
+    attack(attack_plan[turn])
+    if warden["hp"] > 0 {
+        warden_reply()
+    }
+    assert min(scout["hp"], warden["hp"]) >= 0, "health must be clamped"
+    turn = turn + 1
+}
+
+if warden["hp"] == 0 {
+    outcome = "vault unlocked"
+} elif scout["hp"] == 0 {
+    outcome = "scout defeated"
+} else {
+    outcome = "retreated"
+}
+emit "encounter.ended" {outcome: outcome, turns: turn, scout: scout, warden: warden}
+print(outcome, "after", turn, "turns")

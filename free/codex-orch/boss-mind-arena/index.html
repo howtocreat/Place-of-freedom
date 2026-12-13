@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Boss Mind Arena</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="src/predictor.js"></script>
+  <script defer src="src/engine.js"></script>
+  <script defer src="src/audio.js"></script>
+  <script defer src="src/renderer.js"></script>
+  <script defer src="src/app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">◈</span> BOSS MIND <span>ARENA</span></a>
+      <div class="top-actions">
+        <span class="offline"><i></i> OFFLINE READY</span>
+        <button id="mute" type="button" class="tool" aria-pressed="false"><span id="sound-icon" aria-hidden="true">♫</span> <span id="sound-label">Sound on</span></button>
+        <button id="pause" type="button" class="tool" disabled><span aria-hidden="true">Ⅱ</span> <span id="pause-label">Pause</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div>
+        <h1>BOSS MIND <em>ARENA</em></h1>
+        <p>Fight a boss that learns how you play.</p>
+      </div>
+      <button type="button" id="xray" class="xray-switch" aria-controls="brain" aria-expanded="true">
+        <span class="switch-light" aria-hidden="true"></span><span>X-Ray HUD</span><kbd>Tab</kbd>
+      </button>
+    </div>
+
+    <div class="workspace" id="workspace">
+      <section class="stage" aria-label="Combat arena">
+        <div class="score">
+          <div class="fighter-score player-score">
+            <div><span>YOU</span><span id="player-hp">360 / 360</span></div>
+            <div class="health" id="player-health" role="meter" aria-label="Your health" aria-valuemin="0" aria-valuemax="360" aria-valuenow="360"><i></i></div>
+          </div>
+          <div class="clock"><span id="clock">02:30</span><small>DUEL CLOCK</small></div>
+          <div class="fighter-score boss-score">
+            <div><span id="boss-hud-name">THE MIRROR</span><span id="boss-hp">2900 / 2900</span></div>
+            <div class="health" id="boss-health" role="meter" aria-label="Boss health" aria-valuemin="0" aria-valuemax="2900" aria-valuenow="2900"><i></i></div>
+          </div>
+        </div>
+
+        <div class="viewport">
+          <canvas id="arena" width="880" height="448" aria-label="Duel view. Keyboard controls are listed below the arena."></canvas>
+          <div id="attack-readout" class="attack-readout" hidden>
+            <strong id="attack-name"></strong><span id="attack-help"></span>
+          </div>
+          <div id="intro" class="intro">
+            <button id="start" type="button" class="primary"><span aria-hidden="true">▶</span> Start duel</button>
+            <small>or press <kbd>Enter</kbd></small>
+          </div>
+          <div id="ready" class="ready" hidden></div>
+          <div id="pause-panel" class="veil" hidden>
+            <div class="pause-card">
+              <h2>Duel paused</h2>
+              <button id="resume" class="primary" type="button">Resume duel</button>
+              <button id="return" class="secondary" type="button">Back to lineup</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-foot">
+          <span class="stage-status" id="stage-status"><i></i><span>Choose a rival. Break the pattern.</span></span>
+          <div class="abilities" aria-label="Ability readiness">
+            <span class="ability"><kbd>Space</kbd> Dash <i id="dash-meter"></i></span>
+            <span class="ability"><kbd>K</kbd> Guard <i id="guard-meter"></i></span>
+          </div>
+        </div>
+      </section>
+
+      <aside class="brain" id="brain" aria-labelledby="brain-heading">
+        <div class="brain-head">
+          <span class="brain-icon" aria-hidden="true">◉</span>
+          <div><h2 id="brain-heading">Boss X-Ray</h2><span>Opponent model</span></div>
+          <span class="brain-state" id="brain-state"><i></i> STANDBY</span>
+        </div>
+        <div class="brain-body">
+          <div class="brain-section">
+            <h3>Expected next move</h3>
+            <div class="probabilities" id="probabilities"></div>
+          </div>
+          <div id="lock" class="lock" aria-live="polite"><span aria-hidden="true">◇</span><p>Waiting for your first moves.</p></div>
+          <div class="metrics">
+            <div><h3>Read accuracy</h3><strong id="accuracy">—</strong><small id="samples">0 moves logged</small></div>
+            <div><h3>Entropy</h3><strong id="entropy">2.32 <sub>bits</sub></strong><div class="entropy-track"><i id="entropy-meter"></i></div></div>
+          </div>
+          <div class="timeline">
+            <div><h3>Adaptation timeline</h3><span>Last 24 reads</span></div>
+            <canvas id="timeline" width="320" height="66" aria-label="Rolling prediction accuracy over match time"></canvas>
+            <div class="timeline-labels"><span>0:00</span><span id="timeline-time">2:30</span></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <section class="lineup" aria-labelledby="lineup-heading">
+      <div class="lineup-heading"><h2 id="lineup-heading">Choose your boss</h2><p id="lineup-note">Each rival reads you differently.</p></div>
+      <div class="boss-options" id="boss-options" aria-label="Boss selection">
+        <button type="button" class="boss-option mirror" data-boss="mirror" aria-pressed="true">
+          <span class="sigil" aria-hidden="true">◈</span><span><strong>The Mirror</strong><small>Fast learner</small></span><span class="option-state" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="boss-option gambler" data-boss="gambler" aria-pressed="false">
+          <span class="sigil" aria-hidden="true">✦</span><span><strong>The Gambler</strong><small>High-stakes punisher</small></span><span class="option-state" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="boss-option sentinel" data-boss="sentinel" aria-pressed="false">
+          <span class="sigil" aria-hidden="true">⬢</span><span><strong>The Sentinel</strong><small>Defensive pattern-breaker</small></span><span class="option-state" aria-hidden="true"></span>
+        </button>
+      </div>
+    </section>
+
+    <section class="controls" aria-label="Controls">
+      <strong>CONTROLS</strong>
+      <span><kbd>WASD</kbd> <kbd>↑↓←→</kbd> Move</span>
+      <span><kbd>Space</kbd> Dash</span>
+      <span><kbd>J</kbd> <kbd>Click</kbd> Strike</span>
+      <span><kbd>K</kbd> <kbd>Right click</kbd> Feint / Guard</span>
+      <span><kbd>P</kbd> Pause</span>
+    </section>
+  </main>
+
+  <dialog id="dossier" class="dossier" aria-labelledby="dossier-heading">
+    <p class="dossier-kicker" id="outcome"></p>
+    <h2 id="dossier-heading">Habit dossier</h2>
+    <p id="result-detail"></p>
+    <div class="dossier-metrics">
+      <div><span>Read accuracy</span><strong id="dossier-accuracy"></strong></div>
+      <div><span>Mean entropy</span><strong id="dossier-entropy"></strong></div>
+      <div><span>Perfect parries</span><strong id="dossier-parries"></strong></div>
+    </div>
+    <div class="dossier-pattern">
+      <h3 id="pattern-heading"></h3><strong id="pattern-value"></strong><p id="pattern-detail"></p>
+    </div>
+    <div class="dossier-tip"><h3>Next duel</h3><p id="counter-tip"></p></div>
+    <div class="dossier-actions">
+      <button type="button" id="rematch" class="primary">Rematch <span aria-hidden="true">↻</span></button>
+      <button type="button" id="lineup-return" class="secondary">Change boss</button>
+    </div>
+  </dialog>
+
+  <noscript><p class="noscript">Enable JavaScript to play Boss Mind Arena.</p></noscript>
+</body>
+</html>

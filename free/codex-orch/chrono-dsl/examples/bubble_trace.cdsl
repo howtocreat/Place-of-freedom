@@ -1,0 +1,36 @@
+# Sort a row of mislabelled cargo crates and watch every swap.
+let crates = [9, 2, 7, 2, 5, 1]
+let original = crates
+let end = len(crates) - 1
+let swaps = 0
+let passes = 0
+let needs_pass = true
+
+while end > 0 and needs_pass {
+    let i = 0
+    needs_pass = false
+    while i < end {
+        emit "compare" {indices: [i, i + 1], weights: [crates[i], crates[i + 1]]}
+        if crates[i] > crates[i + 1] {
+            let temp = crates[i]
+            crates[i] = crates[i + 1]
+            crates[i + 1] = temp
+            swaps = swaps + 1
+            needs_pass = true
+            emit "swap" {indices: [i, i + 1], crates: crates}
+        }
+        i = i + 1
+    }
+    passes = passes + 1
+    emit "pass.done" {pass: passes, frozen_suffix: len(crates) - end, crates: crates}
+    end = end - 1
+}
+
+let check = 1
+while check < len(crates) {
+    assert crates[check - 1] <= crates[check], "cargo must be in ascending order"
+    check = check + 1
+}
+assert len(original) == len(crates), "every crate must still be present"
+emit "cargo.sorted" {before: original, after: crates, swaps: swaps, passes: passes}
+print("Manifest:", crates, "| swaps:", swaps)

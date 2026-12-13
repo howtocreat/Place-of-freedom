@@ -43,7 +43,7 @@
 
 | 模型 | 工具 | 日期 | 入口 | 自测结果 | 备注 |
 | --- | --- | --- | --- | --- | --- |
-| gpt-6.2-sol | Codex（xhigh） | 2026-12-10 | [游玩](gpt-6.2-sol/index.html) · [规则测试](gpt-6.2-sol/tests.html) · [说明](gpt-6.2-sol/README.md) | Edge / Node 规则 31/31；马拉松 14 行升至 2 级并验证顶出；Sprint 40 行完赛；Ultra 受控时钟 120 秒结算并保存纪录 | 已检查离线、存储降级和触屏模拟 |
+| gpt-6.2-sol | Codex（xhigh） | 2026-12-10 | [游玩](gpt-6.2-sol/index.html) · [规则测试](gpt-6.2-sol/tests.html) · [说明](gpt-6.2-sol/README.md) | Edge / Node 规则 31/31；马拉松 14 行升至 2 级并验证顶出；Sprint 40 行完赛；Ultra 受控时钟 120 秒结算并保存纪录 | 已检查离线、存储降级和触屏模拟。2026-12-12 方向键改为 WASD，新增空格开局。 |
 
 ## 对比笔记
 

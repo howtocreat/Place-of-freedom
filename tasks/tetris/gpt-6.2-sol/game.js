@@ -22,8 +22,8 @@
     L: ["#ff9c4d", "#fdd2a0", "#bc5024"],
   };
   const KEYS = {
-    ArrowLeft: "left", ArrowRight: "right", ArrowDown: "soft",
-    ArrowUp: "cw", KeyX: "cw", KeyZ: "ccw", ControlLeft: "ccw", ControlRight: "ccw",
+    KeyA: "left", KeyD: "right", KeyS: "soft",
+    KeyW: "cw", KeyX: "cw", KeyZ: "ccw", ControlLeft: "ccw", ControlRight: "ccw",
     Space: "drop", KeyC: "hold", ShiftLeft: "hold", ShiftRight: "hold",
     KeyM: "sound", KeyP: "pause", Escape: "pause", KeyR: "restart", Enter: "play",
   };
@@ -564,9 +564,17 @@
   }
 
   document.addEventListener("keydown", (event) => {
-    const action = KEYS[event.code];
-    if (!action || event.metaKey || event.altKey || (event.ctrlKey && event.key !== "Control")) return;
-    if ((event.code === "Space" || event.code === "Enter") && event.target.closest?.("button, a")) return;
+    if (event.metaKey || event.altKey || (event.ctrlKey && event.key !== "Control")) return;
+    const startsRun = event.code === "Space" && (phase === "ready" || phase === "finished");
+    const action = startsRun ? "play" : KEYS[event.code];
+    if (!action) {
+      if (event.code.startsWith("Arrow")) event.preventDefault();
+      return;
+    }
+    if (event.code === "Space" || event.code === "Enter") {
+      const control = event.target.closest?.("button, a");
+      if (control && !(startsRun && control === ui.play)) return;
+    }
     event.preventDefault();
     if (event.repeat) return;
     press(event.code, action);
@@ -578,7 +586,10 @@
     if (phase === "playing" || phase === "paused") pause();
   });
   ui.play.addEventListener("click", playOrResume);
-  modeButtons.forEach((button) => button.addEventListener("click", () => selectMode(button.dataset.mode)));
+  modeButtons.forEach((button) => button.addEventListener("click", (event) => {
+    selectMode(button.dataset.mode);
+    if (event.detail > 0 && phase === "ready") ui.play.focus({ preventScroll: true });
+  }));
   touchButtons.forEach((button) => {
     button.addEventListener("pointerdown", (event) => {
       if (event.button !== 0 || phase !== "playing") return;

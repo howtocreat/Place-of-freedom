@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#98dfee">
+  <title>Pine Pairs · Lianliankan</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg width="0" height="0" class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs id="art"></defs>
+    <symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"/><path d="M16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+    <symbol id="muted" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"/><path d="m16 9 6 6m-6 0 6-6"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="5.4"/></symbol>
+    <symbol id="help" viewBox="0 0 24 24"><path d="M6.6 8a5.5 5.5 0 1 1 8.7 4c-2 1.4-3.3 1.5-3.3 3" stroke-width="3.5"/><circle cx="12" cy="20" r="1" fill="currentColor"/></symbol>
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7" stroke-width="3.5"/></symbol>
+    <symbol id="again" viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1 7m-1-14v7h7" stroke-width="2.8"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.5V12l4 2"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5" stroke-width="3"/></symbol>
+    <symbol id="flag" viewBox="0 0 36 36">
+      <path d="M8 30V5" stroke="#604734" stroke-width="3.5"/><path d="M9 5q5-3 11 0t10 0l-2 7 2 6q-5 3-10 0t-11 0Z" fill="#ff8650" stroke="#853c27"/>
+      <path d="M4 31h9" stroke-width="3"/>
+    </symbol>
+    <symbol id="star" viewBox="0 0 40 40">
+      <path d="M18 4Q20 0 22 4l5 9 10 2q3 1 1 4l-7 7 1 10q0 3-3 2l-9-5-9 5q-3 1-3-2l1-10-7-7q-2-3 1-4l10-2Z" fill="#ffce35" stroke="#99501d" stroke-width="2.3"/>
+      <path d="m10 33 10-6 10 6-1-8 7-8-7 3-9 5-10 3Z" fill="#ff9d20" stroke="none"/>
+      <path d="M8 18l7-1 4-8" stroke="#fff8a8" stroke-width="3"/>
+    </symbol>
+    <symbol id="cards" viewBox="0 0 40 40">
+      <rect x="4" y="7" width="22" height="28" rx="5" transform="rotate(-14 15 21)" fill="#f8b745" stroke="#804f27"/>
+      <g transform="rotate(10 25 20)"><rect x="14" y="4" width="22" height="30" rx="5" fill="#5bc394" stroke="#1c5d4e"/>
+      <path d="M18 11V9q0-1 2-1h8" stroke="#c6f6c5"/><path d="m20 20 4 4 7-9" stroke="#fffde5" stroke-width="3"/></g>
+    </symbol>
+    <symbol id="bulb" viewBox="0 0 40 40">
+      <path d="M15 30h10l-1 6q-4 4-8 0Z" stroke="#485458" fill="#8da4aa"/>
+      <path d="M14 30Q14 26 10 22a13 13 0 1 1 20 0q-4 4-4 8Z" fill="#ffd644" stroke="#9b551c" stroke-width="2.6"/>
+      <path d="M12 15q0-5 6-6" stroke="#ffffd4" stroke-width="4"/>
+      <path d="M20 29v-8l-4-4m4 4 4-4" stroke="#c67c1f"/>
+    </symbol>
+    <symbol id="cross" viewBox="0 0 40 40">
+      <path d="M4 10h5c10 0 12 20 21 20h3m-5-6 7 6-7 6M4 30h5q4 0 8-6m6-10q3-4 7-4h4m-6-6 7 6-7 6" stroke="#6743a3" stroke-width="6"/>
+      <path d="M4 9h5c10 0 12 20 21 20h3m-5-6 7 6-7 6M4 29h5q4 0 8-6m6-10q3-4 7-4h4m-6-6 7 6-7 6" stroke="#bf90ff" stroke-width="2.8"/>
+    </symbol>
+    <symbol id="ice" viewBox="0 0 40 40">
+      <path d="M20 3v34M14 7l6 5 6-5M14 33l6-5 6 5M5 11l30 18M6 18l7-2-1-7m16 22-1-7 7-2M5 29l30-18M6 22l7 2-1 7m16-22-1 7 7 2" stroke="#146ca2" stroke-width="5.5"/>
+      <path d="M20 3v34M14 7l6 5 6-5M14 33l6-5 6 5M5 11l30 18M6 18l7-2-1-7m16 22-1-7 7-2M5 29l30-18M6 22l7 2-1 7m16-22-1 7 7 2" stroke="#7ee9ff" stroke-width="2.6"/>
+    </symbol>
+  </svg>
+  <header>
+    <h1>
+      <svg viewBox="0 0 87 74" aria-hidden="true" stroke-linejoin="round" stroke-width="3.5" stroke="#194c40">
+        <circle cx="61" cy="21" r="15" fill="#ffcf51" stroke="#fffae3" stroke-width="6"/>
+        <path d="M57 25 42 47h6L36 61h45L68 46h6Z" fill="#b2df65" stroke="#fff9dc" stroke-width="10"/>
+        <path d="M30 6 14 32h6L8 48h8L5 62h52L46 47h7L41 32h6Z" fill="#3db67b" stroke="#fff9dc" stroke-width="11"/>
+        <path d="M57 25 42 47h6L36 61h45L68 46h6Z" fill="#95d35e"/>
+        <path d="M30 6 14 32h6L8 48h8L5 62h52L46 47h7L41 32h6Z" fill="#36b47d"/>
+        <path d="M30 14 19 30h5l-11 16h8L10 60h18l6-21h-6l6-10Z" fill="#78da84" stroke="none"/>
+        <path d="M15 62h57M32 53v15" stroke-linecap="round" stroke-width="5"/>
+      </svg><span data-t="title">Pine Pairs</span>
+    </h1>
+    <nav class="selectors paper">
+      <button id="modes"><svg><use href="#flag"/></svg><span id="modeName"></span><svg class="chev"><use href="#down"/></svg></button>
+      <button id="themes"><svg><use id="themeIcon" href="#fruit1"/></svg><span id="themeName"></span><svg class="chev"><use href="#down"/></svg></button>
+    </nav>
+    <nav class="settings">
+      <button class="paper" id="lang"><svg><use href="#globe"/></svg><span>简体中文</span></button>
+      <button class="paper round" id="audio"><svg><use href="#sound"/></svg></button>
+      <button class="paper round" id="info"><svg><use href="#help"/></svg></button>
+      <button class="paper round" id="pauseBtn"><svg><use href="#pause"/></svg></button>
+    </nav>
+  </header>
+  <main>
+    <section class="console">
+      <div class="hud">
+        <div class="stat"><svg><use href="#star"/></svg><div><small data-t="score"></small><b id="score">0</b></div></div>
+        <div class="timer">
+          <div class="time"><svg><use href="#clock"/></svg><b id="time"></b><span id="bonus"></span></div>
+          <div class="track"><div id="bar"></div></div>
+        </div>
+        <div class="stat"><svg><use href="#cards"/></svg><div><small data-t="pairs"></small><b id="pairs"></b></div></div>
+      </div>
+      <div id="mat">
+        <div id="board" role="group"></div>
+        <canvas id="effects" aria-hidden="true"></canvas>
+        <div id="combo" hidden></div>
+        <div id="toast" role="status" hidden></div>
+      </div>
+    </section>
+    <nav class="tools">
+      <button class="paper" id="hint"><svg><use href="#bulb"/></svg><span data-t="hint"></span><b></b></button>
+      <button class="paper" id="shuffle"><svg><use href="#cross"/></svg><span data-t="shuffle"></span><b></b></button>
+      <button class="paper" id="freeze"><svg><use href="#ice"/></svg><span data-t="freeze"></span><b></b></button>
+      <button class="paper round" id="restart"><svg><use href="#again"/></svg></button>
+    </nav>
+  </main>
+  <dialog id="panel" aria-labelledby="heading">
+    <button id="dismiss" class="round"><svg><use href="#close"/></svg></button>
+    <h2 id="heading"></h2><div id="content"></div><div id="actions"></div>
+  </dialog>
+  <script src="rules.js"></script>
+  <script src="tiles.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

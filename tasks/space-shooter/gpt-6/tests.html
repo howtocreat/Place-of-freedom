@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Starfall · Combat tests</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    main { max-width: 740px; margin: 36px auto; padding: 0 18px; }
+    h1 { letter-spacing: normal; margin: 16px 0; }
+    #results { list-style: none; padding: 0; margin: 15px 0; }
+    #results li { padding: 8px 12px; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+    strong { margin-right: 9px; color: #95edd2; }
+    .failed, .failed strong { color: #ffa7b0; }
+    a { color: var(--hot); }
+  </style>
+  <script defer src="rules.js"></script>
+  <script defer src="campaign.js"></script>
+  <script defer src="battle.js"></script>
+  <script defer src="tests.js"></script>
+</head>
+<body>
+  <main>
+    <a id="back" href="index.html">Back to Starfall</a>
+    <h1 id="title">Combat tests</h1>
+    <p id="summary" role="status"></p>
+    <ol id="results" class="panel"></ol>
+  </main>
+</body>
+</html>

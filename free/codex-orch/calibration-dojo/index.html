@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f4eb">
+  <title>Calibration Dojo — Practice better judgment</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="src/scoring.js"></script>
+  <script defer src="src/questions.js"></script>
+  <script defer src="src/storage.js"></script>
+  <script defer src="src/app.js"></script>
+</head>
+<body>
+  <svg class="icon-library" aria-hidden="true">
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.4"/><path d="M12 1.5v4m0 13v4M1.5 12h4m13 0h4"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 13h4l3-7 4 12 3-5h4"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v16h16M8 15l4-4 3 2 5-6"/><path d="M17 7h3v3"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><rect x="6" y="4" width="13" height="16" rx="2"/><path d="M6 8H4m2 4H4m2 4H4m6-7h5m-5 4h5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M13 5h6v6m0-6-9 9m7-1v6H5V7h6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h1m3 0h1m3 0h1M7 14h1m3 0h5"/></symbol>
+    <symbol id="i-split" viewBox="0 0 24 24"><path d="M3 12h18m-17-4v8m16-8v8"/><circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-binary" viewBox="0 0 24 24"><circle cx="7.5" cy="12" r="3.5"/><circle cx="16.5" cy="12" r="3.5" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="6.5" y="10.5" width="11" height="9" rx="1.5"/><path d="M9 10.5V8a3 3 0 0 1 6 0v2.5m-3 3v2.5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v10m-4-4 4 4 4-4M5 16v4h14v-4"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V5m-4 4 4-4 4 4M5 16v4h14v-4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  </svg>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="masthead">
+    <div class="frame header-inner">
+      <a href="#practice" class="brand" aria-label="Calibration Dojo home">
+        <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-target"></use></svg></span>
+        <span>Calibration <em>Dojo</em></span>
+      </a>
+      <nav class="navigation" aria-label="Main navigation">
+        <a href="#practice" data-view="practice" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-activity"></use></svg>Practice</a>
+        <a href="#audit" data-view="audit"><svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg>Calibration Audit</a>
+        <a href="#log" data-view="log"><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg>Prediction Log</a>
+      </nav>
+      <span class="offline"><span></span>Offline ready</span>
+    </div>
+  </header>
+
+  <main id="main" class="frame" tabindex="-1">
+    <div id="storage-warning" class="notice" role="status" hidden></div>
+
+    <section id="practice" class="view" aria-labelledby="practice-title">
+      <div class="hero">
+        <div>
+          <p class="section-kicker"><span></span> Forecasting practice</p>
+          <h1 id="practice-title" tabindex="-1">Think in <em>probabilities.</em></h1>
+          <p class="hero-copy">Train your intuition to match reality, one estimate at a time.</p>
+        </div>
+        <details class="shortcuts">
+          <summary><svg class="icon" aria-hidden="true"><use href="#i-keyboard"></use></svg> Shortcuts</summary>
+          <dl>
+            <div><dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd>Practice, audit, log</dd></div>
+            <div><dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>Adjust probability by 5 pp</dd></div>
+            <div><dt><kbd>Enter</kbd></dt><dd>Submit forecast</dd></div>
+            <div><dt><kbd>N</kbd></dt><dd>Next question or skip</dd></div>
+          </dl>
+        </details>
+      </div>
+
+      <div class="practice-toolbar">
+        <div class="mode-switch" role="group" aria-label="Practice mode">
+          <button type="button" data-mode="binary" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-binary"></use></svg>Binary probability</button>
+          <button type="button" data-mode="interval" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-split"></use></svg>80% interval</button>
+        </div>
+        <div class="category-control">
+          <label for="practice-category">Category</label>
+          <select id="practice-category" class="select"><option value="">All categories</option></select>
+        </div>
+      </div>
+
+      <div class="practice-grid">
+        <section class="panel question-panel" aria-label="Current practice session">
+          <div class="question-header">
+            <span id="question-category" class="category-stamp">Science</span>
+            <div class="session-meta">
+              <span id="session-label">Question 1 of 10</span>
+              <div id="session-progress" class="session-progress" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          <div id="question-content">
+            <div class="question-intro">
+              <p id="question-instruction" class="small-label">Estimate the probability this is true</p>
+              <h2 id="question-prompt" tabindex="-1">Venus takes longer to rotate once on its axis than to orbit the Sun.</h2>
+            </div>
+
+            <form id="practice-form">
+              <div id="binary-fields">
+                <div class="probability-header">
+                  <label for="probability">Probability of True</label>
+                  <output id="probability-value" for="probability">50%</output>
+                </div>
+                <input type="range" class="range" id="probability" min="1" max="99" value="50" step="1" aria-describedby="question-instruction">
+                <div class="range-labels" aria-hidden="true"><span>1% · Very unlikely</span><span>50%</span><span>99% · Very likely</span></div>
+
+                <div class="payoff" aria-label="Live score preview">
+                  <div class="payoff-heading"><strong>Score preview</strong><span>Lower is better</span></div>
+                  <div class="payoff-grid">
+                    <span class="payoff-metric">Outcome</span><span class="payoff-metric">Brier</span><span class="payoff-metric">Log loss</span>
+                    <span class="payoff-outcome"><i></i>If true</span><span class="payoff-cell"><span class="meter"><i id="true-brier-meter"></i></span><span id="true-brier">0.250</span></span><span class="payoff-cell"><span class="meter"><i id="true-log-meter"></i></span><span id="true-log">0.693</span></span>
+                    <span class="payoff-outcome false"><i></i>If false</span><span class="payoff-cell false"><span class="meter"><i id="false-brier-meter"></i></span><span id="false-brier">0.250</span></span><span class="payoff-cell false"><span class="meter"><i id="false-log-meter"></i></span><span id="false-log">0.693</span></span>
+                  </div>
+                </div>
+              </div>
+
+              <div id="interval-fields" hidden>
+                <p id="interval-guide" class="muted">Leave roughly a 10% chance below your lower bound and a 10% chance above your upper bound.</p>
+                <div class="interval-inputs">
+                  <label for="interval-lower">Lower bound <span class="unit"></span></label>
+                  <label for="interval-upper">Upper bound <span class="unit"></span></label>
+                  <input id="interval-lower" type="number" step="any" inputmode="decimal" placeholder="Lower estimate" aria-describedby="interval-guide">
+                  <input id="interval-upper" type="number" step="any" inputmode="decimal" placeholder="Upper estimate" aria-describedby="interval-guide">
+                </div>
+                <div class="interval-ruler" aria-hidden="true"><span>10%</span><span>80% inside</span><span>10%</span></div>
+              </div>
+
+              <p id="practice-error" class="field-error" role="alert" hidden></p>
+              <div id="reveal" class="reveal" aria-live="polite" hidden></div>
+              <div class="question-actions">
+                <button id="submit-forecast" class="button primary" type="submit"><span>Submit forecast</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
+                <button id="next-question" class="button ghost" type="button">Skip question</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="session-end" class="session-end" hidden>
+            <p class="small-label">Session complete</p>
+            <h2 tabindex="-1">Take stock.</h2>
+            <p id="session-summary" class="muted"></p>
+            <div class="question-actions">
+              <button id="new-session" class="button primary" type="button">New session <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
+              <a class="button ghost" href="#audit">View audit</a>
+            </div>
+          </div>
+        </section>
+
+        <aside class="panel practice-aside" aria-labelledby="practice-chart-title">
+          <div class="aside-head">
+            <span class="aside-icon"><svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg></span>
+            <div>
+              <h2 id="practice-chart-title">Calibration at a glance</h2>
+              <p id="practice-sample">0 resolved forecasts</p>
+            </div>
+          </div>
+          <div id="practice-chart" class="chart compact"></div>
+          <div id="practice-chart-note" class="chart-note"></div>
+          <a class="aside-link" href="#audit">Open calibration audit <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+        </aside>
+      </div>
+    </section>
+
+    <section id="audit" class="view" aria-labelledby="audit-title" hidden>
+      <div class="hero">
+        <div>
+          <p class="section-kicker"><span></span> Forecast performance</p>
+          <h1 id="audit-title" tabindex="-1">Calibration <em>audit.</em></h1>
+          <p class="hero-copy">See whether your confidence agrees with the outcomes.</p>
+        </div>
+      </div>
+      <div class="audit-filters">
+        <div class="category-control"><label for="audit-source">History</label><select id="audit-source" class="select"><option value="all">All forecasts</option><option value="practice">Practice only</option><option value="personal">Prediction log only</option></select></div>
+        <div class="category-control"><label for="audit-category">Category</label><select id="audit-category" class="select"><option value="">All categories</option></select></div>
+        <p id="audit-sample" class="muted" role="status"></p>
+      </div>
+      <div id="audit-metrics" class="audit-metrics"></div>
+      <div class="audit-grid">
+        <section class="panel audit-chart-panel" aria-labelledby="audit-chart-title">
+          <h2 id="audit-chart-title">Reliability diagram</h2>
+          <p class="muted">Compare the mean forecast with the observed frequency in each probability bin.</p>
+          <div id="audit-chart" class="chart detailed"></div>
+          <div id="audit-chart-note" class="chart-note" role="status"></div>
+        </section>
+        <div class="audit-side">
+          <section class="panel audit-detail" aria-labelledby="murphy-title">
+            <h2 id="murphy-title">Brier decomposition</h2>
+            <p class="muted">Murphy decomposition across ten probability bins.</p>
+            <dl id="audit-components" class="components"></dl>
+            <details class="math-note"><summary>How the terms add up</summary><p>Reliability − resolution + uncertainty gives the grouped Brier score. Add the within-bin adjustment to recover the raw Brier score.</p></details>
+          </section>
+          <section class="panel audit-detail" aria-labelledby="temperature-title">
+            <h2 id="temperature-title">Temperature scaling</h2>
+            <p id="temperature-note" class="muted"></p>
+            <div id="temperature-control" hidden>
+              <label for="temperature-slider">Compare an original probability</label>
+              <input type="range" id="temperature-slider" class="range" min="1" max="99" value="75">
+              <p class="temperature-values"><span id="original-probability"></span><svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg><output id="calibrated-probability" for="temperature-slider"></output></p>
+            </div>
+          </section>
+        </div>
+      </div>
+      <section class="panel coverage-panel" aria-labelledby="coverage-title">
+        <div><h2 id="coverage-title">80% interval coverage</h2><p id="coverage-description" class="muted"></p></div>
+        <div>
+          <div class="coverage-track" aria-hidden="true"><span id="coverage-fill"></span><i></i></div>
+          <div class="coverage-ticks" aria-hidden="true"><span>0%</span><span>80% target</span><span>100%</span></div>
+        </div>
+      </section>
+    </section>
+
+    <section id="log" class="view" aria-labelledby="log-title" hidden>
+      <div class="hero log-hero">
+        <div>
+          <p class="section-kicker"><span></span> Real-world forecasting</p>
+          <h1 id="log-title" tabindex="-1">Prediction <em>log.</em></h1>
+          <p class="hero-copy">Record what you expect to happen and revisit it when the outcome is known.</p>
+        </div>
+        <div class="backup-actions">
+          <button type="button" id="export-history" class="button secondary"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>Export JSON</button>
+          <button type="button" id="import-history" class="button secondary"><svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg>Import JSON</button>
+          <input type="file" id="import-file" accept=".json,application/json" hidden>
+        </div>
+      </div>
+      <p id="log-status" class="notice" role="status" hidden></p>
+
+      <div class="log-grid">
+        <section class="panel prediction-form-panel" aria-labelledby="new-prediction-title">
+          <h2 id="new-prediction-title">New prediction</h2>
+          <form id="prediction-form">
+            <label for="prediction-title">What will happen?</label>
+            <input type="text" id="prediction-title" maxlength="200" required placeholder="A statement that can resolve true or false">
+            <div class="form-pair">
+              <div><label for="prediction-probability">Probability (%)</label><input type="number" id="prediction-probability" min="1" max="99" step="1" required value="50"></div>
+              <div><label for="prediction-due">Due date</label><input type="date" id="prediction-due" required></div>
+            </div>
+            <label for="prediction-category">Category</label>
+            <select id="prediction-category" class="select" required><option value="">Select a category</option></select>
+            <button class="button primary" type="submit"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>Add prediction</button>
+          </form>
+        </section>
+        <section class="panel log-panel" aria-labelledby="entries-title">
+          <div class="log-heading">
+            <div><h2 id="entries-title">Your predictions</h2><p id="entry-count" class="muted"></p></div>
+            <label class="sr-only" for="log-filter">Show predictions</label>
+            <select id="log-filter" class="select"><option value="all">All statuses</option><option value="open">Open</option><option value="resolved">Resolved</option></select>
+          </div>
+          <div id="prediction-list" class="prediction-list"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="frame site-footer">
+    <span><svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg> Your forecasts stay in this browser.</span>
+    <span id="bank-summary">60 questions <i></i> 6 categories</span>
+  </footer>
+  <noscript><p class="frame notice">Enable JavaScript to use Calibration Dojo.</p></noscript>
+</body>
+</html>

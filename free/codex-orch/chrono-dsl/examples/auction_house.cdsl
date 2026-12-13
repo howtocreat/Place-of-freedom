@@ -1,0 +1,52 @@
+# The Astral Auction. Fork after nova_budget is declared to fund Nova.
+let reserve = 20
+let nova_budget = 67
+let wallets = {Mira: 75, Nova: nova_budget, Rook: 72}
+let lot = {item: "Clockwork Moon", state: "OPEN", winner: null, price: 0}
+let offers = [
+    {bidder: "Mira", amount: 25},
+    {bidder: "Nova", amount: 31},
+    {bidder: "Rook", amount: 35},
+    {bidder: "Mira", amount: 48},
+    {bidder: "Nova", amount: 63},
+    {bidder: "Rook", amount: 70},
+    {bidder: "Mira", amount: 65},
+    {bidder: "Nova", amount: 82},
+]
+
+fn place_bid(name, amount) {
+    if amount > wallets[name] {
+        emit "bid.rejected" {bidder: name, amount: amount, reason: "wallet"}
+        return false
+    } elif amount < reserve or amount <= lot["price"] {
+        emit "bid.rejected" {bidder: name, amount: amount, reason: "too low"}
+        return false
+    }
+    lot["winner"] = name
+    lot["price"] = amount
+    emit "bid.accepted" {bidder: name, amount: amount}
+    return true
+}
+
+emit "lot.opened" {item: lot["item"], reserve: reserve}
+let i = 0
+let accepted = 0
+while i < len(offers) {
+    let offer = offers[i]
+    if place_bid(offer["bidder"], offer["amount"]) {
+        accepted = accepted + 1
+    }
+    i = i + 1
+}
+
+if lot["winner"] == null {
+    lot["state"] = "PASSED"
+    emit "lot.passed" lot["item"]
+} else {
+    lot["state"] = "SOLD"
+    wallets[lot["winner"]] = wallets[lot["winner"]] - lot["price"]
+    assert lot["price"] >= reserve, "a sale must meet the reserve"
+    assert wallets[lot["winner"]] >= 0, "the winner must be able to settle"
+    emit "lot.sold" lot
+}
+print(lot["item"], lot["state"], lot["winner"], "at", lot["price"], "credits")

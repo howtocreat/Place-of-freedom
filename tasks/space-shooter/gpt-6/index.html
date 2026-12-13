@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Starfall · Space Shooter</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="rules.js"></script>
+  <script defer src="campaign.js"></script>
+  <script defer src="battle.js"></script>
+  <script defer src="strings.js"></script>
+  <script defer src="audio.js"></script>
+  <script defer src="view.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+<div class="shell">
+  <header class="mast">
+    <div class="identity">
+      <span class="insignia" aria-hidden="true"></span>
+      <div><h1>STARFALL</h1><p data-text="subtitle">VERTICAL SPACE SHOOTER</p></div>
+    </div>
+    <div class="utilities">
+      <button id="mute" type="button" aria-pressed="false"></button>
+      <button id="language" type="button" lang="zh-CN">简体中文</button>
+    </div>
+  </header>
+
+  <main class="flight-deck">
+    <aside class="briefing">
+      <section class="panel telemetry">
+        <h2 data-text="telemetry">Flight telemetry</h2>
+        <div class="score-readout"><span data-text="score">Score</span><output id="score">000000</output></div>
+        <div class="metrics">
+          <div><span data-text="bestScore">Best score</span><output id="bestScore">000000</output></div>
+          <div><span data-text="bestCombo">Best chain</span><output id="bestCombo">0</output></div>
+          <div><span data-text="clearedBest">Best stages cleared</span><output id="bestStages">0</output></div>
+        </div>
+        <div class="combo">
+          <div><span data-text="chain">Kill chain</span><output id="chain">0 · ×1</output></div>
+          <div class="track" aria-hidden="true"><i id="chainFill"></i></div>
+        </div>
+      </section>
+
+      <section class="panel route">
+        <h2 data-text="route">Flight path</h2>
+        <ol>
+          <li class="current"><span>01</span><div><strong data-text="belt">Ember Belt</strong><small data-text="gauntlet">Gauntlet</small></div></li>
+          <li><span>02</span><div><strong data-text="nebula">Violet Drift</strong><small data-text="helix">Helix</small></div></li>
+          <li><span>03</span><div><strong data-text="eclipse">Night Meridian</strong><small data-text="crown">Eclipse Crown</small></div></li>
+        </ol>
+        <p id="loopReadout" data-text="loopHint">Endless flight unlocks after Stage 03.</p>
+      </section>
+    </aside>
+
+    <section class="combat" aria-label="Flight deck" data-aria="deck">
+      <div class="combat-head">
+        <div class="sector"><span id="stageNumber">01</span><strong id="sector">Ember Belt</strong></div>
+        <div class="resources">
+          <span class="mobile-score"><span data-text="score">Score</span> <b id="fieldScore">000000</b></span>
+          <span><span data-text="hulls">Lives</span> <b id="lives">03</b></span>
+          <span><span data-text="bombs">Bombs</span> <b id="bombs">02</b></span>
+        </div>
+      </div>
+      <div id="viewport" class="viewport">
+        <canvas id="arena" width="480" height="660" aria-label="Starfall playfield" data-aria="arena"></canvas>
+        <div id="bossHud" class="boss-hud" hidden>
+          <div><strong id="bossName"></strong><span id="bossPhase"></span></div>
+          <div class="track"><i id="bossFill"></i></div>
+        </div>
+        <div id="announcement" class="announcement" hidden>
+          <strong id="announcementMain"></strong>
+          <span id="announcementSub"></span>
+        </div>
+        <div id="overlay" class="overlay">
+          <div class="start-card">
+            <div id="overlayEyebrow" class="eyebrow">STARFALL</div>
+            <h2 id="overlayTitle">Break the<br>blockade.</h2>
+            <p id="overlayCopy">Fly through three hostile sectors. Take down their flagships and survive the fleet.</p>
+            <button id="primary" class="primary" type="button">Start flight <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="combat-tools">
+        <button id="pause" type="button" disabled data-text="pause">Pause</button>
+        <button id="auto" type="button" aria-pressed="true"></button>
+        <button id="bomb" type="button" disabled data-text="useBomb">Detonate</button>
+      </div>
+    </section>
+
+    <aside class="systems">
+      <section class="panel loadout">
+        <h2 data-text="loadout">Weapon systems</h2>
+        <div class="power-head"><span data-text="firepower">Firepower</span><output id="power">LV 1</output></div>
+        <div id="powerPips" class="power-pips" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="weapon-switch" role="group" data-aria="loadout" aria-label="Weapon systems">
+          <button id="red" type="button" class="red" aria-pressed="true"><i aria-hidden="true"></i><span data-text="spread">Spread</span></button>
+          <button id="blue" type="button" class="blue" aria-pressed="false"><i aria-hidden="true"></i><span data-text="laser">Laser</span></button>
+        </div>
+        <p id="weaponDescription"></p>
+        <ul class="supply">
+          <li><span class="caps power-chip">P</span><span data-text="capsPower">Power upgrade</span></li>
+          <li><span class="caps wing-chip">W</span><span data-text="capsWing">Wingmen</span><output id="wings">0 / 2</output></li>
+          <li><span class="caps shield-chip">S</span><span data-text="capsShield">Energy shield</span><output id="shield"></output></li>
+          <li><span class="caps bomb-chip">B</span><span data-text="capsBomb">Extra bomb</span></li>
+          <li><span class="caps star-chip">★</span><span data-text="capsStar">Star core</span></li>
+        </ul>
+      </section>
+      <section class="panel controls">
+        <h2 data-text="controls">Controls</h2>
+        <dl>
+          <div><dt data-text="move">Move</dt><dd><kbd>WASD</kbd> <kbd>↑↓←→</kbd></dd></div>
+          <div><dt data-text="fire">Fire</dt><dd><kbd>Space</kbd> <kbd>Z</kbd></dd></div>
+          <div><dt data-text="bombAction">Bomb</dt><dd><kbd>X</kbd> <kbd>Shift</kbd></dd></div>
+          <div><dt data-text="swap">Swap weapon</dt><dd><kbd>C</kbd></dd></div>
+          <div><dt data-text="pause">Pause</dt><dd><kbd>P</kbd> <kbd>Esc</kbd></dd></div>
+        </dl>
+        <p data-text="pointerHint">Move your mouse across the field or drag to steer. Right-click to bomb.</p>
+      </section>
+    </aside>
+  </main>
+  <footer><a id="tests" href="tests.html" data-text="tests">Combat tests</a><a href="README.md" data-text="manual">Flight manual</a></footer>
+</div>
+</body>
+</html>

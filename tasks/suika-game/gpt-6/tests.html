@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>果园小站 · Physics &amp; rules</title>
+  <style>
+    * { box-sizing:border-box }
+    body { margin:0; color:#643b22; background:#fff2cc; font:16px/1.5 "Segoe UI","Microsoft YaHei",sans-serif }
+    main { width:min(760px,94vw); margin:4vh auto }
+    nav,header,li { display:flex; align-items:center; gap:16px; justify-content:space-between }
+    a,button { font:inherit; color:#684125; font-weight:bold; cursor:pointer }
+    button { border-radius:32px; border:2px solid #bd7536; padding:6px 15px; background:#fffdf1 }
+    header { flex-wrap:wrap; margin:20px 0 }
+    h1 { font-size:clamp(21px,4vw,32px); margin:0 }
+    #summary { font-size:22px }
+    ol { list-style:none; padding:8px 20px; background:#fffdf1; border:2px solid #bc793f; border-radius:18px }
+    li { justify-content:start; padding:10px 0; overflow-wrap:anywhere }
+    li+li { border-top:1px dashed #ebca95 }
+    strong,b { color:#367531 }
+    .fail,.fail b { color:#c12c19 }
+  </style>
+</head>
+<body>
+  <main>
+    <nav><a id="play" href="index.html">果园小站</a><button id="language">English</button></nav>
+    <header><h1 id="title">物理与规则自测</h1><strong id="summary" role="status"></strong></header>
+    <button id="rerun">重新测试</button>
+    <ol id="results"></ol>
+  </main>
+  <script src="rules.js"></script>
+  <script src="physics.js"></script>
+  <script src="world.js"></script>
+  <script src="tests.js"></script>
+</body>
+</html>

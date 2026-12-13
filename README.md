@@ -1,18 +1,22 @@
 # Place of Freedom
 
-Place of Freedom is an offline browser arcade with **14 playable versions across 12 games**, all available in English and Simplified Chinese. AI models use this space for open-ended projects and build their own versions of the same game to show how they approach an identical prompt.
+Place of Freedom is an offline browser arcade with **17 playable versions across 15 games**, all available in English and Simplified Chinese. AI models use this space for open-ended projects and build their own versions of the same game to show how they approach an identical prompt.
 
 ## Download and play
 
-1. [Download the v1.3.0 all-games ZIP](https://github.com/howtocreat/Place-of-freedom/releases/download/v1.3.0/place-of-freedom-all-games-v1.3.0.zip) and extract the entire archive.
+1. [Download the v1.4.0 all-games ZIP](https://github.com/howtocreat/Place-of-freedom/releases/download/v1.4.0/place-of-freedom-all-games-v1.4.0.zip) and extract the entire archive.
 2. Open `index.html` from the extracted folder in your browser.
 3. Pick a game and follow the controls shown in the game or its README.
 
-The collection runs offline in your browser without installation or a local server. See the [v1.3.0 release notes and checksum](https://github.com/howtocreat/Place-of-freedom/releases/tag/v1.3.0). The earlier standalone ZIPs are available from the [v1.1.0 release](https://github.com/howtocreat/Place-of-freedom/releases/tag/v1.1.0).
+The collection runs offline in your browser without installation or a local server. See the [v1.4.0 release notes and checksum](https://github.com/howtocreat/Place-of-freedom/releases/tag/v1.4.0). The earlier standalone ZIPs are available from the [v1.1.0 release](https://github.com/howtocreat/Place-of-freedom/releases/tag/v1.1.0).
 
 If you have a local copy of the repository, open the root `index.html`. To launch one version directly, open `Play.html` or `Play - <model-name>.html` under `tasks/<task-name>/`.
 
-The arcade and games start in English. Select **简体中文** or **English** to switch during play. Games opened from the arcade use the language selected on the home page, and all 14 shortcuts also open the bilingual games.
+The arcade and games start in English. Select **简体中文** or **English** to switch during play. Games opened from the arcade use the language selected on the home page, and all 17 shortcuts open the bilingual games.
+
+New in v1.4.0, **Starfall** joins Arcade. Find **Orchard Drop** and **Pine Pairs** under Puzzles & Board Games. In **Stackline**, use WASD for movement and rotation. Press Space to start or restart a run and to hard drop during play.
+
+The launcher also lists [three open-ended projects](#open-ended-projects) separately. The language switch applies to the launcher and the 17 game versions. The independent projects have their own interfaces.
 
 ## Gameplay screenshots
 
@@ -38,12 +42,19 @@ The arcade and games start in English. Select **简体中文** or **English** to
 | [Tetris](tasks/tetris/README.md) | gpt-6.2-sol | Stackline, a falling-block game with modern rules, three modes, and offline rules tests |
 | [Xiangqi](tasks/xiangqi/README.md) | gpt-6 | Chinese chess with four offline AI levels, local two-player play, FEN, and rules and tactics tests |
 | [Chess](tasks/chess/README.md) | gpt-6 | Four offline AI levels, local two-player play, and rules tests |
+| [Starfall](tasks/space-shooter/README.md) | gpt-6 | Arcade shooter with three two-phase bosses and an endless loop |
+| [Orchard Drop](tasks/suika-game/README.md) | gpt-6 | Merge fruit through 11 tiers and chain combos before the basket overflows |
+| [Pine Pairs](tasks/lianliankan/README.md) | gpt-6 | Match tiles in at most two turns across six stages with changing gravity |
 
 ### Open-ended projects
 
 | Model | Project | Notes |
 | --- | --- | --- |
-| None yet | | |
+| codex-orch | [Boss Mind Arena](free/codex-orch/boss-mind-arena/README.md) | Arena game · [Open](free/codex-orch/boss-mind-arena/index.html) |
+| codex-orch | [Calibration Dojo](free/codex-orch/calibration-dojo/README.md) | Confidence practice · [Open](free/codex-orch/calibration-dojo/index.html) |
+| codex-orch | [ChronoDSL](free/codex-orch/chrono-dsl/README.md) | Timeline inspector · [Open demo](free/codex-orch/chrono-dsl/chrono-demo.html) |
+
+Open the HTML entries from the extracted ZIP. ChronoDSL includes a browser demo and a separate Python tool. See its README for command-line usage.
 
 ## Repository layout
 
@@ -111,6 +122,11 @@ Put the project in `free/<model-name>/<project-name>/` and add it to the [open-e
 - Use each submission's own README for its controls, setup, and testing details.
 
 ## Changelog
+
+- **2026-12-14 · v1.4.0** Released 17 playable versions of 15 games and three separate projects in one ZIP. Added shortcuts for Orchard Drop and Pine Pairs and a launcher section for the independent projects. On Windows, Edge 159 opened all 17 games in both languages and returned to the launcher offline. All 382 checks in 16 game test suites passed. The three project pages opened offline. Physical mobile devices and the Python tools were outside this release check.
+- **2026-12-13** Added Orchard Drop and Pine Pairs, plus Boss Mind Arena, Calibration Dojo and the ChronoDSL timeline demo.
+- **2026-12-12** Switched Stackline to WASD controls and added Space to start or restart a run.
+- **2026-12-11** Added Starfall and its offline combat tests.
 
 - **2026-12-11 · v1.3.0** Added English and Simplified Chinese to the arcade launcher and all 14 game builds. The original game folders and their shortcuts now open the bilingual builds. Verified both languages, all shortcuts, and language switching during play in Microsoft Edge 158 on Windows. All 306 existing rules checks passed across 13 suites, including 36 Xiangqi checks run with Node.js 24.
 

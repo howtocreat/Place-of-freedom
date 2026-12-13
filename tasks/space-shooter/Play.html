@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Starfall · Quick Start</title>
+  <script>
+    const target = new URL("gpt-6/index.html", location.href);
+    if (new URLSearchParams(location.search).get("lang") === "zh-CN") target.searchParams.set("lang", "zh-CN");
+    location.replace(target.href);
+  </script>
+</head>
+<body><a href="gpt-6/index.html">Play Starfall · 开始星陨</a></body>
+</html>

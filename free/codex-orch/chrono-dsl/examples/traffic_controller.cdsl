@@ -1,0 +1,42 @@
+# Model a four-phase crossing with pedestrian demand and an emergency override.
+let inputs = ["idle", "walk", "idle", "idle", "siren", "idle", "walk", "idle", "idle", "idle"]
+let signal = {phase: "CARS", age: 0, pending: false}
+let history = []
+let second = 0
+
+fn transition(next_phase, reason) {
+    let previous = signal["phase"]
+    signal["phase"] = next_phase
+    signal["age"] = 0
+    emit "phase.changed" {from: previous, to: next_phase, reason: reason, second: second}
+}
+
+while second < len(inputs) {
+    let input = inputs[second]
+    if input == "walk" {
+        signal["pending"] = true
+        emit "pedestrian.requested" second
+    }
+    if input == "siren" {
+        transition("ALL_RED", "emergency")
+    } elif signal["phase"] == "CARS" and signal["pending"] and signal["age"] >= 2 {
+        transition("AMBER", "crossing requested")
+    } elif signal["phase"] == "AMBER" and signal["age"] >= 1 {
+        transition("WALK", "amber cleared")
+        signal["pending"] = false
+    } elif signal["phase"] == "WALK" and signal["age"] >= 2 {
+        transition("ALL_RED", "crossing expired")
+    } elif signal["phase"] == "ALL_RED" and signal["age"] >= 1 {
+        transition("CARS", "intersection cleared")
+    }
+
+    let cars_go = signal["phase"] == "CARS"
+    let pedestrians_go = signal["phase"] == "WALK"
+    assert not (cars_go and pedestrians_go), "conflicting greens"
+    history = push(history, signal["phase"])
+    emit "signal.sample" {second: second, phase: signal["phase"], cars: cars_go, walk: pedestrians_go}
+    signal["age"] = signal["age"] + 1
+    second = second + 1
+}
+
+print("Signal history:", history)

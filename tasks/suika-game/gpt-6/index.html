@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff1cb">
+  <title>Orchard Drop · 果园小站</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="landscape" aria-hidden="true"></canvas>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="speaker" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor"/><path d="M16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+  <symbol id="muted" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor"/><path d="m16 9 6 6m-6 0 6-6"/></symbol>
+  <symbol id="pauseIcon" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="5"/></symbol>
+  <symbol id="playIcon" viewBox="0 0 24 24"><path d="m6 4 14 8-14 8Z" fill="currentColor"/></symbol>
+  <symbol id="resetIcon" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.4 8.4 0 1 1 1.5 7"/></symbol>
+  <symbol id="question" viewBox="0 0 24 24"><path d="M7 8a5 4.5 0 1 1 7.4 3.8Q12 13 12 15M12 19h0" stroke-width="3.4"/></symbol>
+  <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></symbol>
+  <symbol id="mouse" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></symbol>
+  <symbol id="crown" viewBox="0 0 32 32"><path d="M5 24 2 9l8 5 6-10 6 10 8-5-3 15Z" fill="#ffca39" stroke="#c67621"/><path d="M7 27h18" stroke="#c67621"/><circle cx="16" cy="18" r="2" stroke="none" fill="#fffbe0"/></symbol>
+  <symbol id="sprout" viewBox="0 0 30 26"><path d="M14 24Q16 6 29 4Q31 20 14 20M14 19Q1 19 1 8Q14 7 14 19" fill="#83b94c" stroke="#57883e" stroke-width="1.7"/></symbol>
+</svg>
+<div class="shell">
+  <header>
+    <h1><canvas id="brand" width="216" height="180"></canvas><span id="logo"></span></h1>
+    <nav>
+      <button id="lang"><svg><use href="#globe"/></svg><span></span></button>
+      <button id="help"><svg><use href="#question"/></svg></button>
+      <button id="audio"><svg><use href="#speaker"/></svg></button>
+      <button id="reset"><svg><use href="#resetIcon"/></svg></button>
+      <button id="pause"><svg><use href="#pauseIcon"/></svg></button>
+    </nav>
+  </header>
+  <main>
+    <aside class="stats">
+      <section class="card scores">
+        <div class="score-box">
+          <h2 data-i="score"></h2>
+          <strong id="score">0</strong>
+        </div>
+        <div class="record">
+          <div><svg><use href="#crown"/></svg><span data-i="best"></span><b id="best">0</b></div>
+          <div><canvas id="tiny" width="90" height="90"></canvas><span data-i="melons"></span><b id="melons">0</b></div>
+        </div>
+      </section>
+      <section class="card preview">
+        <h2 data-i="next"></h2>
+        <div class="burst"><canvas id="next" width="256" height="256"></canvas></div>
+        <span id="nextName"></span>
+      </section>
+    </aside>
+    <section class="stand">
+      <div class="wood">
+        <div class="glass">
+          <canvas id="game" width="880" height="1200" tabindex="0"></canvas>
+          <div id="toast" role="status"></div>
+        </div>
+        <div class="ledge"></div>
+      </div>
+      <canvas id="awning" width="988" height="136" aria-hidden="true"></canvas>
+    </section>
+    <aside class="guide card">
+      <h2><svg><use href="#sprout"/></svg><span data-i="cycle"></span></h2>
+      <div class="wheel">
+        <canvas id="ring" width="580" height="580"></canvas>
+        <div id="choices"></div>
+        <div class="featured"><canvas id="feature" width="176" height="164"></canvas>
+          <strong id="fruitName"></strong><span id="level"></span>
+        </div>
+      </div>
+      <div class="bonus">
+        <canvas id="equation" width="440" height="122"></canvas>
+        <b data-i="bonus"></b>
+        <span data-i="bonusInfo"></span>
+      </div>
+    </aside>
+    <div class="hint">
+      <span class="pointer"><svg><use href="#mouse"/></svg><span data-i="click"></span></span>
+      <span class="keys"><kbd>←</kbd><kbd>→</kbd><span data-i="aim"></span></span>
+      <span class="keys"><kbd>Space</kbd><span data-i="drop"></span></span>
+      <span class="touch" data-i="drag"></span>
+    </div>
+  </main>
+</div>
+<dialog id="dialog">
+  <div id="dialogIcon"></div>
+  <h2 id="dialogTitle"></h2>
+  <div id="message"></div>
+  <div class="actions"><button id="cancel"></button><button id="confirm"></button></div>
+</dialog>
+<script src="rules.js"></script>
+<script src="physics.js"></script>
+<script src="world.js"></script>
+<script src="fruit.js"></script>
+<script src="scenery.js"></script>
+<script src="audio.js"></script>
+<script src="board.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
